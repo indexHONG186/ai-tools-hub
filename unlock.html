@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>已购商品专属提取中心</title>
+  <style>
+    body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f7f6f2; color: #171717; display: flex; align-items: center; justify-content: center; min-height: 90vh; padding: 20px; }
+    .box { background: #fff; border: 1.5px solid #171717; border-radius: 14px; max-width: 520px; width: 100%; padding: 32px; text-align: center; }
+    h1 { font-size: 21px; margin-bottom: 10px; }
+    p { font-size: 13.5px; color: #57534e; margin-bottom: 20px; line-height: 1.6; }
+    button { cursor: pointer; background: #0f766e; color: #fff; border: none; font-size: 15px; font-weight: 700; padding: 12px 24px; border-radius: 9px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .err { color: #be123c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>已购成品专属提取金库</h1>
+    <p id="statusText">正在校验您的专属提取密钥并解密离线压缩包...</p>
+    <button id="dlBtn" style="display:none;">点击重新下载完整离线包 (.zip)</button>
+  </div>
+  <script>
+    (async function() {
+      const st = document.getElementById('statusText');
+      const btn = document.getElementById('dlBtn');
+      try {
+        const params = new URLSearchParams(location.search);
+        const id = params.get('id');
+        const keyHex = (location.hash || '').replace(/^#/, '').trim();
+        if (!id || keyHex.length !== 64) {
+          st.innerHTML = '<span class="err">缺少有效的购买提取密钥，请从爱发电订单自动回复中的完整链接进入。</span>';
+          return;
+        }
+        const resp = await fetch('./vault/' + encodeURIComponent(id) + '.json');
+        if (!resp.ok) throw new Error('未找到对应商品包');
+        const pkg = await resp.json();
+        const keyBytes = new Uint8Array(keyHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+        const iv = Uint8Array.from(atob(pkg.iv), c => c.charCodeAt(0));
+        const enc = Uint8Array.from(atob(pkg.data), c => c.charCodeAt(0));
+        const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, enc);
+        const blob = new Blob([dec], { type: 'application/zip' });
+        const url = URL.createObjectURL(blob);
+        const trigger = () => {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = pkg.filename || (id + '.zip');
+          a.click();
+        };
+        st.textContent = '密钥验证通过！浏览器已开始下载完整离线压缩包（解压到桌面后双击 HTML 即可永久使用）。';
+        btn.style.display = 'inline-block';
+        btn.onclick = trigger;
+        trigger();
+      } catch (e) {
+        st.innerHTML = '<span class="err">密钥不匹配或链接不完整，请确认复制了爱发电自动回复中的完整链接（包含 # 号后面的部分）。</span>';
+      }
+    })();
+  </script>
+</body>
+</html>
