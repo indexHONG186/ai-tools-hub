@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双表隐私对账找不同工作台 Pro · 纯离线单文件版</title>
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --surface-alt: #FAF9F5;
+      --ink: #141413;
+      --muted: #57534E;
+      --border: #DDD8CC;
+      --border-strong: #141413;
+      --teal: #0F766E;
+      --teal-soft: #CCFBF1;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-cell: #FEF3C7;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-cell: #FEE2E2;
+      --green: #047857;
+      --green-bg: #ECFDF5;
+      --green-cell: #D1FAE5;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 20px 18px 64px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* Top Trial Banner (hidden in Pro) */
+    .trial-banner {
+      display: none;
+      background: #141413;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .trial-banner.active { display: flex; }
+    .trial-banner strong { color: #5EEAD4; }
+    .btn-upgrade {
+      background: #0F766E;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #5EEAD4;
+      cursor: pointer;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: 5px 5px 0 var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.01em; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #EFECE3;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .mode-btn.active { background: var(--ink); color: #fff; }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .presets-label { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .chip-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--teal); color: var(--teal); background: #F0FDFA; }
+
+    /* Dual Input Grid */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .input-grid.single-mode { grid-template-columns: 1fr; }
+    @media (max-width: 900px) { .input-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .panel.dragover { border-color: var(--teal); background: #F0FDFA; border-style: dashed; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag-a { background: #FEE2E2; color: #991B1B; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; }
+    .tag-b { background: #D1FAE5; color: #065F46; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; }
+    .meta-pill { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .drop-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1.5px dashed #C7C1B2;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .btn-sm {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--ink); color: #fff; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+    select.sheet-select, select.ctrl-select, input.ctrl-input {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea.paste-box {
+      width: 100%;
+      height: 112px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, "PingFang SC", monospace;
+      font-size: 12px;
+      resize: vertical;
+      background: #FCFCFA;
+      color: var(--ink);
+      white-space: pre;
+      overflow-x: auto;
+    }
+    textarea.paste-box:focus { outline: none; border-color: var(--teal); background: #fff; }
+
+    /* Config Bar */
+    .config-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .cfg-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cfg-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+    label.chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      box-shadow: 3px 3px 0 var(--border-strong);
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn-primary:hover { transform: translate(-1px, -1px); }
+    .btn-primary:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border-strong); }
+
+    /* KPI Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .kpi-card .k-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-card .k-val { font-size: 24px; font-weight: 900; margin-top: 2px; }
+    .k-amber { color: var(--amber); }
+    .k-red { color: var(--red); }
+    .k-green { color: var(--green); }
+    .k-teal { color: var(--teal); }
+
+    .totals-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .total-pill {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .total-pill strong { color: var(--ink); }
+    .delta-pos { color: var(--green); font-weight: 900; }
+    .delta-neg { color: var(--red); font-weight: 900; }
+
+    /* Results Table Toolbar */
+    .result-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .result-toolbar {
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .f-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .export-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-export {
+      background: #FFFFFF;
+      border: 1.5px solid var(--teal);
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-export:hover { background: var(--teal); color: #fff; }
+    .pro-lock { font-size: 11px; background: #FEF3C7; color: #92400E; padding: 1px 5px; border-radius: 4px; margin-left: 3px; }
+
+    .table-wrap { overflow-x: auto; max-height: 580px; }
+    table.diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.diff-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #141413;
+      color: #FFFFFF;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border-right: 1px solid #2C2C2A;
+    }
+    table.diff-table tbody td {
+      padding: 9px 12px;
+      border-top: 1px solid #EAE6DC;
+      border-right: 1px solid #F1EFE9;
+      vertical-align: top;
+      max-width: 280px;
+      word-break: break-word;
+    }
+    tr.st-modified { background: var(--amber-bg); }
+    tr.st-only_a { background: var(--red-bg); }
+    tr.st-only_b { background: var(--green-bg); }
+    td.cell-diff { background: var(--amber-cell); font-weight: 800; }
+
+    .st-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .sb-mod { background: #FDE68A; color: #78350F; }
+    .sb-a { background: #FECACA; color: #991B1B; }
+    .sb-b { background: #A7F3D0; color: #065F46; }
+    .sb-same { background: #F1EFE9; color: #57534E; }
+    .old-v { text-decoration: line-through; color: #991B1B; font-weight: 600; font-size: 12px; }
+    .new-v { color: #065F46; font-weight: 900; }
+    .delta-tag { display: inline-block; font-size: 11px; color: #92400E; background: #FEF9C3; padding: 1px 5px; border-radius: 4px; margin-top: 2px; }
+
+    .pagination {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+    .empty-state {
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .warn-box {
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #991B1B;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20,20,19,0.55);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border: 2px solid #141413;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 10px 10px 0 #141413;
+    }
+    .modal-card h3 { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+    .modal-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="trialBanner" class="trial-banner">
+      <div>
+        <strong>免费在线体验版</strong> · 已开放完整界面试玩（限前 <strong>50 行</strong> · 容差/多主键/单表查重与导出报告仅限 Pro 版）
+      </div>
+      <a class="btn-upgrade" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noopener">¥6.9 获取永久离线 Pro 完整版 →</a>
+    </div>
+
+    <header>
+      <div>
+        <div class="brand-eyebrow">100% 本地浏览器内存计算 · 零网络请求 · 隐私文件绝不上传</div>
+        <h1>双表隐私对账找不同工作台 <span id="editionTag" style="color:#0F766E;">Pro</span></h1>
+        <p class="subtitle">直接拖入 .xlsx / .csv，或从 Excel / WPS 按 Ctrl+C 粘贴，毫秒级找出增删改差异与金额净差额</p>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch">
+          <button id="btnModeDiff" class="mode-btn active" type="button">双表对账找不同</button>
+          <button id="btnModeDup" class="mode-btn" type="button">单表列内查重</button>
+        </div>
+        <button id="btnSwap" class="btn-sm" type="button" title="互换表A与表B">⇄ 对调 A/B</button>
+      </div>
+    </header>
+
+    <div class="presets">
+      <span class="presets-label">一键载入高频场景示例：</span>
+      <button class="chip-btn" type="button" onclick="loadPreset('bank')">🏦 财务银行流水 vs 记账台账</button>
+      <button class="chip-btn" type="button" onclick="loadPreset('payroll')">💼 HR 月度薪资变动核对</button>
+      <button class="chip-btn" type="button" onclick="loadPreset('boq')">🏗️ 工程量清单/报价单版本对比</button>
+    </div>
+
+    <div id="warnBox" class="warn-box"></div>
+
+    <section id="inputGrid" class="input-grid">
+      <!-- Table A -->
+      <div id="panelA" class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="tag-a">表 A · 原版/基准表</span> <span id="nameA">未导入</span></div>
+          <span id="statA" class="meta-pill">0 行 · 0 列</span>
+        </div>
+        <div class="drop-bar">
+          <span>拖入 <strong>.xlsx / .csv</strong> 或在下方粘贴</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="sheetSelA" class="sheet-select" style="display:none;"></select>
+            <input id="fileA" type="file" accept=".xlsx,.csv,.tsv,.txt" style="display:none;" />
+            <button class="btn-sm" type="button" onclick="document.getElementById('fileA').click()">选择文件</button>
+            <button class="btn-ghost" type="button" onclick="clearTable('A')">清空</button>
+          </div>
+        </div>
+        <textarea id="pasteA" class="paste-box" placeholder="在 Excel / WPS 选中表格按 Ctrl+C，点击这里 Ctrl+V 直接粘贴即可（也支持直接粘贴 CSV 文本）"></textarea>
+      </div>
+
+      <!-- Table B -->
+      <div id="panelB" class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="tag-b">表 B · 新版/核对表</span> <span id="nameB">未导入</span></div>
+          <span id="statB" class="meta-pill">0 行 · 0 列</span>
+        </div>
+        <div class="drop-bar">
+          <span>拖入 <strong>.xlsx / .csv</strong> 或在下方粘贴</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="sheetSelB" class="sheet-select" style="display:none;"></select>
+            <input id="fileB" type="file" accept=".xlsx,.csv,.tsv,.txt" style="display:none;" />
+            <button class="btn-sm" type="button" onclick="document.getElementById('fileB').click()">选择文件</button>
+            <button class="btn-ghost" type="button" onclick="clearTable('B')">清空</button>
+          </div>
+        </div>
+        <textarea id="pasteB" class="paste-box" placeholder="在 Excel / WPS 选中另一份表格按 Ctrl+C，点击这里 Ctrl+V 直接粘贴"></textarea>
+      </div>
+    </section>
+
+    <!-- Config Bar -->
+    <section class="config-bar">
+      <div class="cfg-group" id="diffCfgGroup">
+        <span class="cfg-label">匹配方式：</span>
+        <select id="matchMode" class="ctrl-select">
+          <option value="key">按关键列匹配（乱序也能对）</option>
+          <option value="row">按行号顺序逐行核对</option>
+        </select>
+        <div id="keySelectors" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="cfg-label">主键1：</span>
+          <select id="key1A" class="ctrl-select"></select>
+          <span style="font-size:12px;color:#78716C;">↔</span>
+          <select id="key1B" class="ctrl-select"></select>
+          <span class="cfg-label" style="margin-left:6px;">联合主键2：</span>
+          <select id="key2A" class="ctrl-select"></select>
+        </div>
+        <span class="cfg-label" style="margin-left:6px;">数值容差：</span>
+        <select id="toleranceSel" class="ctrl-select">
+          <option value="0">严格精确 (0)</option>
+          <option value="0.01">忽略分位尾差 (±0.01)</option>
+          <option value="0.1">忽略角位尾差 (±0.1)</option>
+          <option value="1">忽略元位尾差 (±1)</option>
+        </select>
+        <label class="chk"><input id="chkTrim" type="checkbox" checked /> 忽略多余空格</label>
+        <label class="chk"><input id="chkCase" type="checkbox" /> 忽略大小写</label>
+      </div>
+
+      <div class="cfg-group" id="dupCfgGroup" style="display:none;">
+        <span class="cfg-label">查重依据列（按表 A）：</span>
+        <select id="dupKey1" class="ctrl-select"></select>
+        <span class="cfg-label">联合第2列：</span>
+        <select id="dupKey2" class="ctrl-select"></select>
+      </div>
+
+      <button id="btnRun" class="btn-primary" type="button">立即核对找不同</button>
+    </section>
+
+    <!-- KPI & Numeric Totals -->
+    <section id="summarySection" style="display:none;">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div id="totalsStrip" class="totals-strip"></div>
+    </section>
+
+    <!-- Result Table -->
+    <section class="result-box">
+      <div class="result-toolbar">
+        <div class="filter-pills" id="filterPills">
+          <button class="f-pill active" data-filter="all" type="button">全部记录</button>
+          <button class="f-pill" data-filter="diff" type="button">仅看差异 (改+增+删)</button>
+          <button class="f-pill" data-filter="modified" type="button">数值/文本修改</button>
+          <button class="f-pill" data-filter="only_a" type="button">仅表A有(缺失)</button>
+          <button class="f-pill" data-filter="only_b" type="button">仅表B有(新增)</button>
+          <button class="f-pill" data-filter="same" type="button">完全一致</button>
+        </div>
+        <div class="export-group">
+          <input id="searchInput" class="ctrl-input" type="text" placeholder="搜索匹配键或单元格内容..." style="width:190px;" />
+          <label class="chk"><input id="chkDiffColsOnly" type="checkbox" /> 仅看有差异列</label>
+          <button id="btnExportXls" class="btn-export" type="button">导出彩色 Excel (.xls)</button>
+          <button id="btnExportCsv" class="btn-export" type="button">导出差异 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="empty-state">请点击上方示例或拖入/粘贴两张表格，立即自动生成隐私对账报告。</div>
+      </div>
+      <div id="paginationBar" class="pagination" style="display:none;"></div>
+    </section>
+  </div>
+
+  <!-- Trial Upgrade Modal -->
+  <div id="upgradeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="modalTitle">Pro 完整离线版专属功能</h3>
+      <p id="modalDesc">您当前使用的是免费体验版。解锁永久离线 Pro 单文件版仅需 <strong>¥6.9</strong>，支持无限行万行秒比、多列联合主键、尾差容差设置、单表查重以及一键导出带黄红绿高亮的 Excel (.xls) 差异对账报告。</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-ghost" type="button" onclick="closeModal()">继续体验</button>
+        <a class="btn-upgrade" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noopener">去爱发电 ¥6.9 秒拿永久包 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.SheetDiffEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function decodeBytesToText(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const [a, b, c] = bytes;
+    if (a === 0xef && b === 0xbb && c === 0xbf) return new TextDecoder().decode(bytes);
+    if (a === 0xff && b === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+    if (a === 0xfe && b === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      try {
+        return new TextDecoder('gb18030').decode(bytes);
+      } catch {
+        return new TextDecoder('gbk').decode(bytes);
+      }
+    }
+  }
+
+  const nonEmpty = row => row.some(value => String(value ?? '').trim() !== '');
+
+  function toTable(matrix) {
+    const first = matrix.findIndex(nonEmpty);
+    if (first < 0) return { headers: [], rows: [] };
+    let end = matrix.length;
+    while (end > first + 1 && !nonEmpty(matrix[end - 1])) end--;
+    const used = new Set();
+    const counts = new Map();
+    const headers = Array.from(matrix[first], (cell, i) => {
+      const base = String(cell ?? '').trim() || '列' + (i + 1);
+      let n = counts.get(base) || 1;
+      let name = base;
+      while (used.has(name)) name = base + ' (' + (++n) + ')';
+      counts.set(base, n);
+      used.add(name);
+      return name;
+    });
+    const rows = matrix.slice(first + 1, end).map(row =>
+      Array.from({ length: headers.length }, (_, i) => row[i] ?? ''));
+    return { headers, rows };
+  }
+
+  function detectDelimiter(text) {
+    const delimiters = ['\t', ',', ';'];
+    const totals = [0, 0, 0];
+    let quoted = false, lines = 0, tabLines = 0, start = 0, tabs = 0;
+    for (let i = 0; i <= text.length && lines < 10; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        if (quoted && text[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (!quoted && (ch === '\n' || i === text.length)) {
+        if (text.slice(start, i).trim() || tabs) {
+          lines++;
+          if (tabs) tabLines++;
+        }
+        tabs = 0;
+        start = i + 1;
+      } else if (!quoted) {
+        const index = delimiters.indexOf(ch);
+        if (index >= 0) totals[index]++;
+        if (index === 0) tabs++;
+      }
+    }
+    if (lines && tabLines === lines) return '\t';
+    return delimiters[totals.indexOf(Math.max(...totals))];
+  }
+
+  function parseDelimitedText(text) {
+    text = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const delimiter = detectDelimiter(text);
+    const matrix = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch !== '"') field += ch;
+        else if (text[i + 1] === '"') { field += '"'; i++; }
+        else quoted = false;
+      } else if (ch === '"' && !field) {
+        quoted = true;
+      } else if (ch === delimiter || ch === '\n') {
+        row.push(field);
+        field = '';
+        if (ch === '\n') { matrix.push(row); row = []; }
+      } else field += ch;
+    }
+    row.push(field);
+    matrix.push(row);
+    return { ...toTable(matrix), delimiter };
+  }
+
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
+    yen: '¥', euro: '€', pound: '£', copy: '©', reg: '®', ndash: '–', mdash: '—' };
+  function decodeEntities(text) {
+    return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, code) => {
+      if (code[0] !== '#') return Object.hasOwn(entities, code) ? entities[code] : match;
+      const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+      return n <= 0x10ffff ? String.fromCodePoint(n) : '\ufffd';
+    });
+  }
+
+  // Tokenize markup without loading external resources or expanding DTDs.
+  function* tokens(text) {
+    const pattern = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)/g;
+    for (const m of text.matchAll(pattern)) {
+      if (m[1] != null) yield { text: m[1] };
+      else if (m[3] != null) yield { text: decodeEntities(m[3]) };
+      else if (m[2] != null && !m[2].startsWith('!')) {
+        const tag = m[2].trim();
+        const name = /^\/?([^\s/]+)/.exec(tag)?.[1];
+        if (name) yield { name, close: tag.startsWith('/'), empty: tag.endsWith('/'), tag };
+      }
+    }
+  }
+
+  function parseClipboardInput(htmlStr, plainStr) {
+    if (/<table\b/i.test(htmlStr)) {
+      const matrix = [];
+      let depth = 0, row = null, cell = null;
+      function finishCell() {
+        if (cell !== null) row.push(cell);
+        cell = null;
+      }
+      for (const token of tokens(htmlStr)) {
+        const tag = token.name?.toLowerCase();
+        if (tag === 'table') {
+          depth += token.close ? -1 : 1;
+          if (!depth) {
+            finishCell();
+            if (matrix.some(nonEmpty)) break;
+            row = null;
+          }
+        } else if (depth === 1 && tag === 'tr') {
+          finishCell();
+          row = token.close ? null : [];
+          if (row) matrix.push(row);
+        } else if (depth === 1 && row && (tag === 'td' || tag === 'th')) {
+          finishCell();
+          if (!token.close) cell = '';
+        } else if (cell !== null) {
+          if (tag === 'br') cell += '\n';
+          else if (token.text != null) cell += token.text;
+        }
+      }
+      finishCell();
+      if (matrix.some(nonEmpty)) return { ...toTable(matrix), source: 'html' };
+    }
+    const { headers, rows } = parseDelimitedText(plainStr);
+    return { headers, rows, source: 'text' };
+  }
+
+  const invalidFile = () => new Error('无法读取工作簿，请另存为 .xlsx 或 .csv 文件，或直接粘贴表格。');
+
+  async function inflate(bytes) {
+    if (typeof globalThis.DecompressionStream === 'function') {
+      let stream;
+      try {
+        stream = new DecompressionStream('deflate-raw');
+      } catch { /* Some older runtimes only support wrapped deflate. */ }
+      if (stream) {
+        const data = new Blob([bytes]).stream().pipeThrough(stream);
+        return new Uint8Array(await new Response(data).arrayBuffer());
+      }
+    }
+    if (typeof require === 'function') return require('node:zlib').inflateRawSync(bytes);
+    throw new Error('浏览器不支持解压此工作簿，请升级浏览器或另存为 .csv 后导入。');
+  }
+
+  function openZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const u16 = i => view.getUint16(i, true);
+    const u32 = i => view.getUint32(i, true);
+    let end = bytes.length - 22;
+    const limit = Math.max(0, end - 65535);
+    while (end >= limit && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== bytes.length)) end--;
+    if (end < limit) throw invalidFile();
+    const count = u16(end + 10);
+    const entries = new Map();
+    let pos = u32(end + 16);
+    for (let i = 0; i < count; i++) {
+      if (pos + 46 > end || u32(pos) !== 0x02014b50) throw invalidFile();
+      const length = u16(pos + 28);
+      const name = new TextDecoder().decode(bytes.subarray(pos + 46, pos + 46 + length));
+      entries.set(name, pos);
+      pos += 46 + length + u16(pos + 30) + u16(pos + 32);
+    }
+    return async function readXml(path, optional = false) {
+      const p = entries.get(path);
+      if (p == null && optional) return null;
+      if (p == null) throw invalidFile();
+      const method = u16(p + 10);
+      const local = u32(p + 42);
+      if (u32(local) !== 0x04034b50 || (u16(p + 8) & 1)) throw invalidFile();
+      // With bit 3 set, sizes in the local header are placeholders.
+      const start = local + 30 + u16(local + 26) + u16(local + 28);
+      const stop = start + u32(p + 20);
+      if (stop > end || (method !== 0 && method !== 8)) throw invalidFile();
+      const data = bytes.subarray(start, stop);
+      const raw = method === 8 ? await inflate(data) : data;
+      if (raw.length !== u32(p + 24)) throw invalidFile();
+      return parseXml(decodeBytesToText(raw));
+    };
+  }
+
+  function parseXml(xml) {
+    if (typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      if (doc.getElementsByTagName('parsererror').length) throw invalidFile();
+      return doc.documentElement;
+    }
+    // Minimal XML tree with the same traversal interface as browser elements.
+    const stack = [{ children: [] }];
+    for (const token of tokens(xml.replace(/\r\n?/g, '\n'))) {
+      const parent = stack[stack.length - 1];
+      if (token.text != null) {
+        if (parent.parts) parent.parts.push(token.text);
+      } else if (token.close) {
+        if (stack.length === 1 || parent.name !== token.name) throw invalidFile();
+        stack.pop();
+      } else {
+        const attrs = Object.create(null);
+        for (const pair of token.tag.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+          attrs[pair[1]] = decodeEntities(pair[2] ?? pair[3]);
+        }
+        const node = {
+          name: token.name, localName: token.name.split(':').pop(), children: [], parts: [],
+          getAttribute(key) { return attrs[key] ?? null; },
+          get textContent() { return this.parts.map(p => typeof p === 'string' ? p : p.textContent).join(''); }
+        };
+        parent.children.push(node);
+        parent.parts?.push(node);
+        if (!token.empty) stack.push(node);
+      }
+    }
+    if (stack.length !== 1 || stack[0].children.length !== 1) throw invalidFile();
+    return stack[0].children[0];
+  }
+
+  const children = (node, name) => Array.from(node?.children ?? []).filter(el => el.localName === name);
+  const child = (node, name) => children(node, name)[0];
+  function richText(node) {
+    return Array.from(node?.children ?? [], el => {
+      if (el.localName === 't') return el.textContent;
+      if (el.localName === 'r') return child(el, 't')?.textContent ?? '';
+      return '';
+    }).join('');
+  }
+
+  function readSheet(xml, strings) {
+    const matrix = [];
+    let previous = 0;
+    for (const row of children(child(xml, 'sheetData'), 'row')) {
+      const values = [];
+      const index = Number(row.getAttribute('r')) || previous + 1;
+      if (!Number.isInteger(index) || index < 1 || index > 1048576) throw invalidFile();
+      for (const cell of children(row, 'c')) {
+        const letters = /^[A-Z]+/.exec((cell.getAttribute('r') || '').toUpperCase())?.[0];
+        let col = 0;
+        if (letters) {
+          for (const letter of letters) col = col * 26 + letter.charCodeAt(0) - 64;
+          col--;
+        } else col = values.length;
+        if (col >= 16384) throw invalidFile();
+        const value = child(cell, 'v')?.textContent ?? '';
+        switch (cell.getAttribute('t')) {
+          case 's': values[col] = value === '' ? '' : strings[Number(value)] ?? ''; break;
+          case 'inlineStr': values[col] = richText(child(cell, 'is')); break;
+          case 'b': values[col] = value === '1' ? 'TRUE' : value === '0' ? 'FALSE' : value; break;
+          default: values[col] = value;
+        }
+      }
+      if (nonEmpty(values)) {
+        if (matrix.length) for (let n = previous + 1; n < index; n++) matrix.push([]);
+        matrix.push(values);
+        previous = index;
+      }
+    }
+    return toTable(matrix);
+  }
+
+  function workbookPath(target) {
+    const parts = target.startsWith('/') || target.startsWith('xl/') ? [] : ['xl'];
+    for (const part of target.split('/')) {
+      if (part === '..') parts.pop();
+      else if (part && part !== '.') parts.push(part);
+    }
+    return parts.join('/');
+  }
+
+  async function parseXlsxBuffer(input) {
+    try {
+      const read = openZip(input instanceof Uint8Array ? input : new Uint8Array(input));
+      const book = await read('xl/workbook.xml');
+      const rels = await read('xl/_rels/workbook.xml.rels');
+      const paths = new Map(children(rels, 'Relationship').map(rel =>
+        [rel.getAttribute('Id'), workbookPath(rel.getAttribute('Target'))]));
+      const strings = children(await read('xl/sharedStrings.xml', true), 'si').map(richText);
+      const sheets = [];
+      for (const sheet of children(child(book, 'sheets'), 'sheet')) {
+        const id = sheet.getAttribute('r:id') ?? sheet.getAttribute('id');
+        const xml = await read(paths.get(id));
+        sheets.push({ name: sheet.getAttribute('name'), ...readSheet(xml, strings) });
+      }
+      if (!sheets.length) throw invalidFile();
+      const active = Number(child(child(book, 'bookViews'), 'workbookView')?.getAttribute('activeTab'));
+      return { sheets, activeSheetName: (sheets[active] ?? sheets[0]).name };
+    } catch (error) {
+      if (error.message?.startsWith('浏览器不支持')) throw error;
+      throw invalidFile();
+    }
+  }
+
+  function detectNumeric(raw) {
+    const invalid = { isNum: false, value: NaN };
+    let s = String(raw ?? '').trim();
+    if (!s || /^0\d+$/.test(s)) return invalid;
+    s = s.replace(/\s+/g, '').replace(/^[¥￥$€£]|[¥￥$€£]$/g, '');
+    const accounting = s.startsWith('(') && s.endsWith(')');
+    if (accounting) s = s.slice(1, -1);
+    const percent = s.endsWith('%');
+    if (percent) s = s.slice(0, -1);
+    s = s.replace(/^([+-]?)[¥￥$€£]/, '$1').replace(/[¥￥$€£]$/, '');
+    if (s.includes(',') && !/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return invalid;
+    s = s.replace(/,/g, '');
+    if (/^0\d+$/.test(s) || !/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(s)) return invalid;
+    if (accounting && /^[+-]/.test(s)) return invalid;
+    const value = Number(s) * (accounting ? -1 : 1) / (percent ? 100 : 1);
+    return Number.isFinite(value) ? { isNum: true, value } : invalid;
+  }
+
+  function normalize(value, options) {
+    let s = String(value ?? '');
+    if (options.ignoreWhitespace !== false) s = s.trim().replace(/\s+/g, ' ');
+    return options.ignoreCase ? s.toLowerCase() : s;
+  }
+
+  function autoMapColumns(headersA, headersB) {
+    const canonical = name => normalize(name, { ignoreCase: true });
+    const available = new Map();
+    headersB.forEach((name, i) => {
+      const key = canonical(name);
+      if (!available.has(key)) available.set(key, []);
+      available.get(key).push(i);
+    });
+    const used = new Set();
+    const columns = headersA.map((name, colA) => {
+      const colB = available.get(canonical(name))?.shift() ?? -1;
+      if (colB !== -1) used.add(colB);
+      return { name, colA, colB };
+    });
+    headersB.forEach((name, colB) => {
+      if (!used.has(colB)) columns.push({ name, colA: -1, colB });
+    });
+    return columns;
+  }
+
+  function groupRows(rows, indices, options) {
+    const groups = new Map();
+    const entries = rows.map((row, index) => {
+      const parts = indices.map(i => normalize(row[i], options));
+      // Escape literal separators so composite keys cannot collide.
+      const key = parts.map(s => s.replace(/\\/g, '\\\\').replace(/\u0001/g, '\\1')).join('\u0001');
+      if (!groups.has(key)) {
+        const keyDisplay = parts.map(s => s || '（空）').join(' / ');
+        groups.set(key, { keyDisplay, rowIndices: [] });
+      }
+      const group = groups.get(key);
+      const occurrence = group.rowIndices.length;
+      group.rowIndices.push(index);
+      return { key, group, occurrence };
+    });
+    return { groups, entries };
+  }
+
+  function findDuplicates(table, keyIndices, options = {}) {
+    const { rows } = table;
+    const grouped = groupRows(rows, keyIndices, options).groups;
+    const groups = [];
+    let duplicateRowsCount = 0;
+    for (const { keyDisplay, rowIndices } of grouped.values()) {
+      const count = rowIndices.length;
+      if (count < 2) continue;
+      duplicateRowsCount += count;
+      groups.push({ keyDisplay, count, rowIndices, rows: rowIndices.map(i => rows[i]) });
+    }
+    groups.sort((a, b) => b.count - a.count);
+    return { totalRows: rows.length, uniqueKeys: grouped.size,
+      duplicateGroupsCount: groups.length, duplicateRowsCount, groups };
+  }
+
+  function columnStats(rows, col) {
+    let sum = 0, numeric = 0, filled = 0;
+    if (col >= 0) {
+      for (const row of rows) {
+        if (!String(row[col] ?? '').trim()) continue;
+        filled++;
+        const { isNum, value } = detectNumeric(row[col]);
+        if (isNum) { numeric++; sum += value; }
+      }
+    }
+    return { sum, qualifies: filled > 0 && numeric * 2 >= filled };
+  }
+
+  function compareTables(tableA, tableB, options = {}) {
+    const columns = options.colMappings ?? autoMapColumns(tableA.headers, tableB.headers);
+    const rowMode = options.mode === 'row';
+    const keysA = rowMode ? [] : options.keyIndicesA ?? [0];
+    const keysB = rowMode ? [] : options.keyIndicesB ?? keysA.map(i => {
+      const other = columns.find(c => c.colA === i)?.colB;
+      return other >= 0 ? other : i;
+    });
+    const tolerance = Math.max(0, Number(options.numericTolerance) || 0);
+    const a = tableA.rows, b = tableB.rows;
+    const records = [];
+    const summary = {
+      totalA: a.length, totalB: b.length, matchedSame: 0, modifiedRows: 0,
+      onlyInA: 0, onlyInB: 0, diffCellsCount: 0, duplicateKeysA: 0, duplicateKeysB: 0,
+      numericTotals: []
+    };
+    for (const { name, colA, colB } of columns) {
+      if (keysA.includes(colA) || keysB.includes(colB)) continue;
+      const left = columnStats(a, colA), right = columnStats(b, colB);
+      if (left.qualifies || right.qualifies) {
+        summary.numericTotals.push({ column: name, sumA: left.sum, sumB: right.sum,
+          delta: right.sum - left.sum });
+      }
+    }
+
+    function record(rowIndexA, rowIndexB, keyDisplay) {
+      const paired = rowIndexA !== null && rowIndexB !== null;
+      const cells = columns.map(({ name, colA, colB }) => {
+        const valA = String(a[rowIndexA]?.[colA] ?? '');
+        const valB = String(b[rowIndexB]?.[colB] ?? '');
+        let changed = false, numDelta = null;
+        if (paired) {
+          const left = detectNumeric(valA), right = detectNumeric(valB);
+          if (left.isNum && right.isNum) {
+            numDelta = right.value - left.value;
+            changed = Math.abs(numDelta) > tolerance;
+          } else changed = normalize(valA, options) !== normalize(valB, options);
+          if (changed) summary.diffCellsCount++;
+        }
+        return { colName: name, valA, valB, changed, numDelta };
+      });
+      let status;
+      if (rowIndexA === null) { status = 'only_b'; summary.onlyInB++; }
+      else if (rowIndexB === null) { status = 'only_a'; summary.onlyInA++; }
+      else if (cells.some(c => c.changed)) { status = 'modified'; summary.modifiedRows++; }
+      else { status = 'same'; summary.matchedSame++; }
+      records.push({ status, keyDisplay, rowIndexA, rowIndexB, cells });
+    }
+
+    if (rowMode) {
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        record(i < a.length ? i : null, i < b.length ? i : null, String(i + 1));
+      }
+    } else {
+      const left = groupRows(a, keysA, options), right = groupRows(b, keysB, options);
+      summary.duplicateKeysA = a.length - left.groups.size;
+      summary.duplicateKeysB = b.length - right.groups.size;
+      // Use the occurrence as an index, never as part of the lookup key.
+      function match(entry, other) {
+        const { group, key, occurrence } = entry;
+        const indices = other.groups.get(key)?.rowIndices ?? [];
+        const repeated = group.rowIndices.length > 1 || indices.length > 1;
+        return { index: indices[occurrence] ?? null,
+          display: group.keyDisplay + (repeated ? '#' + (occurrence + 1) : '') };
+      }
+      left.entries.forEach((entry, i) => {
+        const { index, display } = match(entry, right);
+        record(i, index, display);
+      });
+      right.entries.forEach((entry, i) => {
+        const { index, display } = match(entry, left);
+        if (index === null) record(null, i, display);
+      });
+    }
+    return { summary, columns, records };
+  }
+
+  const labels = { same: '一致', modified: '有差异', only_a: '表A独有', only_b: '表B新增' };
+  function currentValue(record, cell, column) {
+    return record.status === 'only_a' || column.colB < 0 ? cell.valA : cell.valB;
+  }
+
+  function csvField(value) {
+    let text = String(value);
+    // Keep user-supplied spreadsheet formulas inert on opening a CSV.
+    if (/^\s*[=+@-]/.test(text) && !detectNumeric(text).isNum) text = "'" + text;
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function generateDiffCsv({ columns, records }, onlyChanges = true) {
+    const lines = [];
+    const append = fields => lines.push(fields.map(csvField).join(','));
+    append(['核对状态', '匹配键', '差异字段摘要', ...columns.map(c => c.name), '差异详情']);
+    for (const record of records) {
+      if (onlyChanges && record.status === 'same') continue;
+      const diff = record.cells.filter(c => c.changed);
+      append([labels[record.status], record.keyDisplay, diff.map(c => c.colName).join('、'),
+        ...record.cells.map((cell, i) => currentValue(record, cell, columns[i])),
+        diff.map(c => c.colName + ': ' + c.valA + ' -> ' + c.valB).join('；')]);
+    }
+    return '\uFEFF' + lines.join('\r\n');
+  }
+
+  const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => escapes[ch]);
+
+  function generateDiffHtmlXls({ summary: s, columns, records }, meta = {}) {
+    const title = escapeHtml(meta.title ?? '表格核对结果');
+    const html = [
+      '<!DOCTYPE html><html xmlns:x="urn:schemas-microsoft-com:office:excel"><head>',
+      '<meta charset="utf-8"><title>' + title + '</title>',
+      '<style>body{font-family:Calibri,"Microsoft YaHei",sans-serif;color:#172B42}',
+      'table{border-collapse:collapse}th,td{border:1px solid #CBD5E1;padding:6px 10px}',
+      'th{color:white;background:#164E63}td{white-space:pre-wrap;mso-number-format:"\\@"}</style>',
+      '</head><body><h2>' + title + '</h2>',
+      '<p>表A ' + s.totalA + ' 行　表B ' + s.totalB + ' 行　一致 ' + s.matchedSame +
+        ' 行　有差异 ' + s.modifiedRows + ' 行　差异单元格 ' + s.diffCellsCount +
+        ' 个　表A独有 ' + s.onlyInA + ' 行　表B新增 ' + s.onlyInB + ' 行</p>',
+      '<table><thead><tr><th>核对状态</th><th>匹配键</th>',
+      ...columns.map(c => '<th>' + escapeHtml(c.name) + '</th>'), '</tr></thead><tbody>'
+    ];
+    for (const record of records) {
+      const color = { only_a: '#FEE2E2', only_b: '#DCFCE7' }[record.status];
+      html.push(color ? '<tr style="background-color:' + color + '">' : '<tr>',
+        '<td>' + labels[record.status] + '</td><td>' + escapeHtml(record.keyDisplay) + '</td>');
+      record.cells.forEach((cell, i) => {
+        if (cell.changed) {
+          html.push('<td style="background-color:#FEF3C7">' + escapeHtml(cell.valA) +
+            ' → ' + escapeHtml(cell.valB) + '</td>');
+        } else html.push('<td>' + escapeHtml(currentValue(record, cell, columns[i])) + '</td>');
+      });
+      html.push('</tr>');
+    }
+    html.push('</tbody></table></body></html>');
+    return html.join('');
+  }
+
+  return { decodeBytesToText, parseDelimitedText, parseXlsxBuffer, parseClipboardInput,
+    detectNumeric, autoMapColumns, compareTables, findDuplicates, generateDiffCsv, generateDiffHtmlXls };
+});
+
+</script>
+  <script>
+    window.__TRIAL_EDITION__ = true;
+    const TRIAL_MODE = true;
+    const TRIAL_ROW_LIMIT = 50;
+    const PAGE_SIZE = 100;
+    const E = window.SheetDiffEngine;
+
+    const state = {
+      appMode: 'diff', // 'diff' | 'dup'
+      wbA: null,
+      wbB: null,
+      tableA: null,
+      tableB: null,
+      result: null,
+      dupResult: null,
+      filter: 'all',
+      search: '',
+      page: 1,
+    };
+
+    const PRESETS = {
+      bank: {
+        nameA: '银行网银导出流水_12月.csv',
+        nameB: '财务手工记账台账_12月.csv',
+        textA: [
+          '交易流水号\t交易日期\t对方户名\t摘要\t收入金额\t支出金额',
+          'TX20261201001\t2026-12-01\t上海华建装饰有限公司\t收到工程首付款\t128000.00\t0',
+          'TX20261203002\t2026-12-03\t阿里云计算有限公司\t服务器续费\t0\t1240.50',
+          'TX20261205003\t2026-12-05\t深圳顺丰速运\t标书快递费\t0\t86.00',
+          'TX20261208004\t2026-12-08\t北京智联科技\t技术服务回款\t45600.00\t0',
+          'TX20261212005\t2026-12-12\t中国石化加油站\t公务用车油费\t0\t520.00',
+          'TX20261215006\t2026-12-15\t杭州星辰文具店\t办公耗材采购\t0\t318.20'
+        ].join('\n'),
+        textB: [
+          '交易流水号\t对方户名\t收入金额\t支出金额\t交易日期\t备注',
+          'TX20261201001\t上海华建装饰有限公司\t126800.00\t0\t2026-12-01\t少记1200尾款',
+          'TX20261218007\t苏州精密仪器\t0\t4200.00\t2026-12-18\t出纳漏对账单',
+          'TX20261203002\t阿里云计算有限公司\t0\t1240.50\t2026-12-03\t云资源费',
+          'TX20261208004\t北京智联科技\t45600.00\t0\t2026-12-08\t已开票',
+          'TX20261212005\t中国石化加油站\t0\t520.00\t2026-12-12\t油卡',
+          'TX20261215006\t杭州星辰文具店\t0\t318.21\t2026-12-15\t分位四舍五入'
+        ].join('\n')
+      },
+      payroll: {
+        nameA: '11月实发薪资表.csv',
+        nameB: '12月拟发薪资表.csv',
+        textA: [
+          '工号\t姓名\t部门\t基本工资\t绩效奖金\t社保扣款\t实发合计',
+          '00101\t张敏\t设计一部\t12000\t3500\t1650\t13850',
+          '00102\t李浩然\t造价部\t10500\t2800\t1420\t11880',
+          '00103\t王雪\t财务部\t9800\t2200\t1310\t10690',
+          '00104\t赵明宇\t市场部\t11000\t4000\t1500\t13500'
+        ].join('\n'),
+        textB: [
+          '工号\t姓名\t部门\t基本工资\t绩效奖金\t社保扣款\t实发合计',
+          '00101\t张敏\t设计一部\t12000\t4200\t1650\t14550',
+          '00102\t李浩然\t造价部\t10500\t2800\t1420\t11880',
+          '00104\t赵明宇\t市场部\t11500\t4000\t1550\t13950',
+          '00105\t周子昂\t新媒体\t9500\t2000\t1280\t10220'
+        ].join('\n')
+      },
+      boq: {
+        nameA: 'V1_招标控制价工程量清单.csv',
+        nameB: 'V2_施工图预算送审清单.csv',
+        textA: [
+          '项目编码\t项目名称\t计量单位\t工程量\t综合单价\t合价',
+          '010501001001\tC30现浇混凝土柱\tm3\t420.5\t680.00\t285940.00',
+          '010502001001\tC30现浇混凝土梁\tm3\t615.0\t665.00\t408975.00',
+          '010801001001\t断桥铝合金中空玻璃窗\tm2\t1280.0\t740.00\t947200.00',
+          '011201002001\t外墙真石漆涂饰\tm2\t3400.0\t88.00\t299200.00'
+        ].join('\n'),
+        textB: [
+          '项目编码\t项目名称\t计量单位\t工程量\t综合单价\t合价',
+          '010501001001\tC30现浇混凝土柱\tm3\t438.5\t680.00\t298180.00',
+          '010502001001\tC30现浇混凝土梁\tm3\t615.0\t665.00\t408975.00',
+          '010801001001\t断桥铝合金LOW-E中空窗\tm2\t1280.0\t790.00\t1011200.00',
+          '011401001001\t屋面SBS防水卷材两道\tm2\t950.0\t112.00\t106400.00'
+        ].join('\n')
+      }
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showWarn(msg) {
+      const box = document.getElementById('warnBox');
+      if (!msg) { box.style.display = 'none'; box.textContent = ''; return; }
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+
+    function openUpgradeModal(title, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      if (desc) document.getElementById('modalDesc').innerHTML = desc;
+      document.getElementById('upgradeModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('upgradeModal').classList.remove('open');
+    }
+
+    function enforceTrialSlice(table, side) {
+      if (!TRIAL_MODE || !table) return table;
+      if (table.rows.length > TRIAL_ROW_LIMIT) {
+        showWarn(`免费体验版单表最多预览前 ${TRIAL_ROW_LIMIT} 行（当前表 ${side} 共 ${table.rows.length} 行，已自动截取前 ${TRIAL_ROW_LIMIT} 行）。获取 Pro 版可享无限万行极速对账。`);
+        return { headers: table.headers, rows: table.rows.slice(0, TRIAL_ROW_LIMIT) };
+      }
+      return table;
+    }
+
+    function setTable(side, table, label) {
+      const clean = enforceTrialSlice(table, side);
+      if (side === 'A') {
+        state.tableA = clean;
+        document.getElementById('nameA').textContent = label;
+        document.getElementById('statA').textContent = `${clean.rows.length} 行 · ${clean.headers.length} 列`;
+      } else {
+        state.tableB = clean;
+        document.getElementById('nameB').textContent = label;
+        document.getElementById('statB').textContent = `${clean.rows.length} 行 · ${clean.headers.length} 列`;
+      }
+      refreshKeySelectors();
+    }
+
+    function clearTable(side) {
+      showWarn('');
+      if (side === 'A') {
+        state.wbA = null; state.tableA = null;
+        document.getElementById('pasteA').value = '';
+        document.getElementById('sheetSelA').style.display = 'none';
+        document.getElementById('nameA').textContent = '未导入';
+        document.getElementById('statA').textContent = '0 行 · 0 列';
+      } else {
+        state.wbB = null; state.tableB = null;
+        document.getElementById('pasteB').value = '';
+        document.getElementById('sheetSelB').style.display = 'none';
+        document.getElementById('nameB').textContent = '未导入';
+        document.getElementById('statB').textContent = '0 行 · 0 列';
+      }
+      refreshKeySelectors();
+    }
+
+    function guessKeyIndex(headers) {
+      const patterns = ['流水号', '单号', '编码', '编号', '工号', 'id', 'sku', 'code', '姓名', '名称', '项目'];
+      for (const p of patterns) {
+        const idx = headers.findIndex(h => h.toLowerCase().includes(p));
+        if (idx >= 0) return idx;
+      }
+      return 0;
+    }
+
+    function refreshKeySelectors() {
+      const hA = state.tableA ? state.tableA.headers : [];
+      const hB = state.tableB ? state.tableB.headers : [];
+
+      const fill = (selId, headers, withNone = false) => {
+        const sel = document.getElementById(selId);
+        const prev = sel.value;
+        sel.innerHTML = '';
+        if (withNone) {
+          const opt = document.createElement('option');
+          opt.value = '-1'; opt.textContent = '（不使用）';
+          sel.appendChild(opt);
+        }
+        headers.forEach((h, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `${h} (第${i + 1}列)`;
+          sel.appendChild(opt);
+        });
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      };
+
+      fill('key1A', hA);
+      fill('key1B', hB);
+      fill('key2A', hA, true);
+      fill('dupKey1', hA);
+      fill('dupKey2', hA, true);
+
+      if (hA.length) {
+        const gA = guessKeyIndex(hA);
+        document.getElementById('key1A').value = String(gA);
+        document.getElementById('dupKey1').value = String(gA);
+        if (hB.length) {
+          const nameA = hA[gA].trim().toLowerCase();
+          const matchB = hB.findIndex(h => h.trim().toLowerCase() === nameA);
+          document.getElementById('key1B').value = String(matchB >= 0 ? matchB : guessKeyIndex(hB));
+        }
+      }
+    }
+
+    async function handleFile(side, file) {
+      if (!file) return;
+      showWarn('');
+      try {
+        const buf = await file.arrayBuffer();
+        const lower = file.name.toLowerCase();
+        const sel = document.getElementById(side === 'A' ? 'sheetSelA' : 'sheetSelB');
+        if (lower.endsWith('.xlsx')) {
+          const wb = await E.parseXlsxBuffer(buf);
+          if (side === 'A') state.wbA = wb; else state.wbB = wb;
+          sel.innerHTML = '';
+          wb.sheets.forEach((s, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = `Sheet: ${s.name} (${s.rows.length}行)`;
+            sel.appendChild(opt);
+          });
+          sel.style.display = wb.sheets.length > 1 ? 'inline-block' : 'none';
+          const first = wb.sheets[0] || { name: 'Sheet1', headers: [], rows: [] };
+          setTable(side, { headers: first.headers, rows: first.rows }, `${file.name} [${first.name}]`);
+          document.getElementById(side === 'A' ? 'pasteA' : 'pasteB').value = `[已导入 Excel 文件：${file.name}，共 ${first.rows.length} 行 ${first.headers.length} 列]`;
+        } else {
+          if (lower.endsWith('.xls')) {
+            throw new Error('旧版二进制 .xls 文件请先用 Excel/WPS 另存为 .xlsx/.csv，或直接全选复制粘贴到下方文本框。');
+          }
+          sel.style.display = 'none';
+          const text = E.decodeBytesToText(new Uint8Array(buf));
+          const parsed = E.parseDelimitedText(text);
+          setTable(side, parsed, file.name);
+          document.getElementById(side === 'A' ? 'pasteA' : 'pasteB').value = text.split(/\r?\n/).slice(0, 8).join('\n') + (parsed.rows.length > 7 ? '\n...' : '');
+        }
+        if (state.tableA && (state.appMode === 'dup' || state.tableB)) runAnalysis();
+      } catch (err) {
+        showWarn(`读取文件失败（${file.name}）：${err.message}`);
+      }
+    }
+
+    function bindInputPanel(side) {
+      const panel = document.getElementById('panel' + side);
+      const fileInput = document.getElementById('file' + side);
+      const pasteBox = document.getElementById('paste' + side);
+      const sheetSel = document.getElementById('sheetSel' + side);
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleFile(side, e.target.files[0]);
+        e.target.value = '';
+      });
+
+      panel.addEventListener('dragover', (e) => { e.preventDefault(); panel.classList.add('dragover'); });
+      panel.addEventListener('dragleave', () => panel.classList.remove('dragover'));
+      panel.addEventListener('drop', (e) => {
+        e.preventDefault();
+        panel.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(side, e.dataTransfer.files[0]);
+      });
+
+      pasteBox.addEventListener('paste', (e) => {
+        const html = e.clipboardData ? e.clipboardData.getData('text/html') : '';
+        const plain = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+        if (html || plain) {
+          e.preventDefault();
+          pasteBox.value = plain || '[已从剪贴板读取表格]';
+          const parsed = E.parseClipboardInput(html, plain);
+          sheetSel.style.display = 'none';
+          setTable(side, parsed, '剪贴板粘贴数据');
+          if (state.tableA && (state.appMode === 'dup' || state.tableB)) runAnalysis();
+        }
+      });
+
+      pasteBox.addEventListener('input', () => {
+        const v = pasteBox.value.trim();
+        if (!v || v.startsWith('[已导入')) return;
+        const parsed = E.parseDelimitedText(v);
+        setTable(side, parsed, '手动粘贴文本');
+      });
+
+      sheetSel.addEventListener('change', () => {
+        const wb = side === 'A' ? state.wbA : state.wbB;
+        if (!wb) return;
+        const s = wb.sheets[Number(sheetSel.value)];
+        if (s) {
+          setTable(side, { headers: s.headers, rows: s.rows }, `Excel [${s.name}]`);
+          if (state.tableA && (state.appMode === 'dup' || state.tableB)) runAnalysis();
+        }
+      });
+    }
+
+    function runAnalysis() {
+      showWarn('');
+      state.page = 1;
+      if (state.appMode === 'dup') {
+        if (!state.tableA || !state.tableA.headers.length) {
+          showWarn('请先导入或粘贴「表 A」再进行单表查重。');
+          return;
+        }
+        const k1 = Number(document.getElementById('dupKey1').value || 0);
+        const k2 = Number(document.getElementById('dupKey2').value || -1);
+        const keys = k2 >= 0 && k2 !== k1 ? [k1, k2] : [k1];
+        state.dupResult = E.findDuplicates(state.tableA, keys, {
+          ignoreWhitespace: document.getElementById('chkTrim').checked,
+          ignoreCase: document.getElementById('chkCase').checked,
+        });
+        renderDupResult();
+        return;
+      }
+
+      if (!state.tableA || !state.tableB || !state.tableA.headers.length || !state.tableB.headers.length) {
+        showWarn('请先导入或粘贴「表 A」和「表 B」两张表格。');
+        return;
+      }
+
+      const mode = document.getElementById('matchMode').value;
+      const k1A = Number(document.getElementById('key1A').value || 0);
+      const k1B = Number(document.getElementById('key1B').value || 0);
+      const k2A = Number(document.getElementById('key2A').value || -1);
+
+      let keyIndicesA = [k1A];
+      let keyIndicesB = [k1B];
+      if (k2A >= 0 && k2A !== k1A) {
+        if (TRIAL_MODE) {
+          openUpgradeModal('多列联合主键为 Pro 完整版功能', '免费体验版支持单列主键匹配；升级 <strong>¥6.9 Pro 永久离线版</strong> 可解锁多列联合主键（如「订单号+规格」）、数值尾差容差与导出彩色核对报告。');
+          document.getElementById('key2A').value = '-1';
+        } else {
+          const k2Name = state.tableA.headers[k2A].trim().toLowerCase();
+          const k2B = state.tableB.headers.findIndex(h => h.trim().toLowerCase() === k2Name);
+          if (k2B >= 0) {
+            keyIndicesA.push(k2A);
+            keyIndicesB.push(k2B);
+          } else {
+            showWarn(`联合主键2「${state.tableA.headers[k2A]}」在表 B 中未找到同名列，已自动按主键1匹配。`);
+          }
+        }
+      }
+
+      let tol = Number(document.getElementById('toleranceSel').value || 0);
+      if (TRIAL_MODE && tol > 0) {
+        openUpgradeModal('尾差容差设置属于 Pro 完整版功能', '免费体验版仅支持精确匹配（容差 0）。升级 <strong>¥6.9 Pro 永久离线版</strong> 即可一键忽略 ±0.01 / ±0.1 / ±1 元四舍五入尾差！');
+        tol = 0;
+        document.getElementById('toleranceSel').value = '0';
+      }
+
+      state.result = E.compareTables(state.tableA, state.tableB, {
+        mode,
+        keyIndicesA,
+        keyIndicesB,
+        ignoreWhitespace: document.getElementById('chkTrim').checked,
+        ignoreCase: document.getElementById('chkCase').checked,
+        numericTolerance: tol,
+      });
+      renderDiffResult();
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+    }
+
+    function renderDiffResult() {
+      const res = state.result;
+      if (!res) return;
+      document.getElementById('summarySection').style.display = 'block';
+      document.getElementById('filterPills').style.display = 'flex';
+      const s = res.summary;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="k-lbl">数值/文本差异行</div><div class="k-val k-amber">${s.modifiedRows}</div></div>
+        <div class="kpi-card"><div class="k-lbl">仅表A有（缺失/漏记）</div><div class="k-val k-red">${s.onlyInA}</div></div>
+        <div class="kpi-card"><div class="k-lbl">仅表B有（新增项）</div><div class="k-val k-green">${s.onlyInB}</div></div>
+        <div class="kpi-card"><div class="k-lbl">完全一致行</div><div class="k-val k-teal">${s.matchedSame}</div></div>
+        <div class="kpi-card"><div class="k-lbl">差异单元格总数</div><div class="k-val">${s.diffCellsCount}</div></div>
+      `;
+
+      const totalsHtml = (s.numericTotals || []).map(t => {
+        const cls = t.delta > 0 ? 'delta-pos' : (t.delta < 0 ? 'delta-neg' : '');
+        const sign = t.delta > 0 ? '+' : '';
+        return `<div class="total-pill"><strong>${esc(t.column)}</strong>：表A ${fmtNum(t.sumA)} → 表B ${fmtNum(t.sumB)}（净差 <span class="${cls}">${sign}${fmtNum(t.delta)}</span>）</div>`;
+      }).join('');
+      const dupWarn = (s.duplicateKeysA || s.duplicateKeysB)
+        ? `<div class="total-pill" style="border-color:#F59E0B;background:#FFFBEB;">⚠️ 检测到重复主键（表A ${s.duplicateKeysA} 处 / 表B ${s.duplicateKeysB} 处），已自动按出现顺序编号配对防漏行</div>`
+        : '';
+      document.getElementById('totalsStrip').innerHTML = totalsHtml + dupWarn;
+
+      const kw = state.search.trim().toLowerCase();
+      const filtered = res.records.filter(r => {
+        if (state.filter === 'diff' && r.status === 'same') return false;
+        if (state.filter !== 'all' && state.filter !== 'diff' && r.status !== state.filter) return false;
+        if (!kw) return true;
+        if (String(r.keyDisplay).toLowerCase().includes(kw)) return true;
+        return r.cells.some(c => String(c.valA).toLowerCase().includes(kw) || String(c.valB).toLowerCase().includes(kw));
+      });
+
+      const diffColsOnly = document.getElementById('chkDiffColsOnly').checked;
+      let cols = res.columns;
+      if (diffColsOnly) {
+        const changedSet = new Set();
+        filtered.forEach(r => r.cells.forEach((c, idx) => { if (c.changed) changedSet.add(idx); }));
+        if (changedSet.size > 0) cols = res.columns.map((c, idx) => ({ ...c, _idx: idx })).filter(c => changedSet.has(c._idx));
+        else cols = res.columns.map((c, idx) => ({ ...c, _idx: idx }));
+      } else {
+        cols = res.columns.map((c, idx) => ({ ...c, _idx: idx }));
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * PAGE_SIZE;
+      const slice = filtered.slice(start, start + PAGE_SIZE);
+
+      const wrap = document.getElementById('tableWrap');
+      if (slice.length === 0) {
+        wrap.innerHTML = '<div class="empty-state">当前筛选条件下无匹配记录。</div>';
+        document.getElementById('paginationBar').style.display = 'none';
+        return;
+      }
+
+      const stMap = {
+        modified: '<span class="st-badge sb-mod">内容变更</span>',
+        only_a: '<span class="st-badge sb-a">表A独有</span>',
+        only_b: '<span class="st-badge sb-b">表B新增</span>',
+        same: '<span class="st-badge sb-same">完全一致</span>',
+      };
+
+      const ths = `<th>核对状态</th><th>匹配键 / 行号</th>` + cols.map(c => `<th>${esc(c.name)}</th>`).join('');
+      const trs = slice.map(r => {
+        const tds = cols.map(col => {
+          const c = r.cells[col._idx];
+          if (r.status === 'only_a') return `<td>${esc(c.valA)}</td>`;
+          if (r.status === 'only_b') return `<td>${esc(c.valB)}</td>`;
+          if (!c.changed) return `<td>${esc(c.valB || c.valA)}</td>`;
+          const deltaHtml = (c.numDelta !== null && !Number.isNaN(c.numDelta) && c.numDelta !== 0)
+            ? `<div><span class="delta-tag">差额 ${c.numDelta > 0 ? '+' : ''}${fmtNum(c.numDelta)}</span></div>` : '';
+          return `<td class="cell-diff"><div class="old-v">${esc(c.valA === '' ? '（空）' : c.valA)}</div><div class="new-v">→ ${esc(c.valB === '' ? '（空）' : c.valB)}</div>${deltaHtml}</td>`;
+        }).join('');
+        return `<tr class="st-${r.status}"><td>${stMap[r.status]}</td><td><strong>${esc(r.keyDisplay)}</strong></td>${tds}</tr>`;
+      }).join('');
+
+      wrap.innerHTML = `<table class="diff-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+
+      const pBar = document.getElementById('paginationBar');
+      pBar.style.display = 'flex';
+      pBar.innerHTML = `
+        <span>共 ${filtered.length} 条结果（当前第 ${start + 1} - ${Math.min(start + PAGE_SIZE, filtered.length)} 条）</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-ghost" type="button" ${state.page <= 1 ? 'disabled' : ''} onclick="goPage(${state.page - 1})">上一页</button>
+          <span>${state.page} / ${totalPages}</span>
+          <button class="btn-ghost" type="button" ${state.page >= totalPages ? 'disabled' : ''} onclick="goPage(${state.page + 1})">下一页</button>
+        </div>
+      `;
+    }
+
+    function renderDupResult() {
+      const dr = state.dupResult;
+      if (!dr) return;
+      document.getElementById('summarySection').style.display = 'block';
+      document.getElementById('filterPills').style.display = 'none';
+      document.getElementById('totalsStrip').innerHTML = '';
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="k-lbl">表A总行数</div><div class="k-val">${dr.totalRows}</div></div>
+        <div class="kpi-card"><div class="k-lbl">唯一键数量</div><div class="k-val k-teal">${dr.uniqueKeys}</div></div>
+        <div class="kpi-card"><div class="k-lbl">发现重复键组数</div><div class="k-val k-amber">${dr.duplicateGroupsCount}</div></div>
+        <div class="kpi-card"><div class="k-lbl">涉及重复总行数</div><div class="k-val k-red">${dr.duplicateRowsCount}</div></div>
+        <div class="kpi-card"><div class="k-lbl">查重状态</div><div class="k-val k-green">${dr.duplicateGroupsCount === 0 ? '无重复' : '需核查'}</div></div>
+      `;
+      const wrap = document.getElementById('tableWrap');
+      document.getElementById('paginationBar').style.display = 'none';
+      if (dr.groups.length === 0) {
+        wrap.innerHTML = '<div class="empty-state">🎉 恭喜！未检测到任何重复主键记录。</div>';
+        return;
+      }
+      const headers = state.tableA.headers;
+      const ths = `<th>重复次数</th><th>重复键值</th><th>原行号</th>` + headers.map(h => `<th>${esc(h)}</th>`).join('');
+      const trs = dr.groups.flatMap(g => g.rows.map((row, idx) => {
+        const tds = row.map(cell => `<td>${esc(cell)}</td>`).join('');
+        return `<tr class="st-modified"><td><span class="st-badge sb-mod">重复 ${g.count} 次</span></td><td><strong>${esc(g.keyDisplay)}</strong></td><td>第 ${g.rowIndices[idx] + 2} 行</td>${tds}</tr>`;
+      })).join('');
+      wrap.innerHTML = `<table class="diff-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function goPage(p) {
+      state.page = p;
+      renderDiffResult();
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('pasteA').value = p.textA;
+      document.getElementById('pasteB').value = p.textB;
+      document.getElementById('sheetSelA').style.display = 'none';
+      document.getElementById('sheetSelB').style.display = 'none';
+      setTable('A', E.parseDelimitedText(p.textA), p.nameA);
+      setTable('B', E.parseDelimitedText(p.textB), p.nameB);
+      runAnalysis();
+    }
+
+    // Mode switching
+    document.getElementById('btnModeDiff').addEventListener('click', () => {
+      state.appMode = 'diff';
+      document.getElementById('btnModeDiff').classList.add('active');
+      document.getElementById('btnModeDup').classList.remove('active');
+      document.getElementById('inputGrid').classList.remove('single-mode');
+      document.getElementById('panelB').style.display = 'flex';
+      document.getElementById('diffCfgGroup').style.display = 'flex';
+      document.getElementById('dupCfgGroup').style.display = 'none';
+      if (state.tableA && state.tableB) runAnalysis();
+    });
+
+    document.getElementById('btnModeDup').addEventListener('click', () => {
+      if (TRIAL_MODE) {
+        openUpgradeModal('单表列内查重为 Pro 完整版功能', '升级 <strong>¥6.9 Pro 永久离线版</strong>，即可一键筛查单张 Excel / CSV 内的重复单号、身份证或客户信息，支持多列联合查重！');
+        return;
+      }
+      state.appMode = 'dup';
+      document.getElementById('btnModeDup').classList.add('active');
+      document.getElementById('btnModeDiff').classList.remove('active');
+      document.getElementById('inputGrid').classList.add('single-mode');
+      document.getElementById('panelB').style.display = 'none';
+      document.getElementById('diffCfgGroup').style.display = 'none';
+      document.getElementById('dupCfgGroup').style.display = 'flex';
+      if (state.tableA) runAnalysis();
+    });
+
+    document.getElementById('btnSwap').addEventListener('click', () => {
+      const tmpT = state.tableA; state.tableA = state.tableB; state.tableB = tmpT;
+      const tmpW = state.wbA; state.wbA = state.wbB; state.wbB = tmpW;
+      const pA = document.getElementById('pasteA').value;
+      const pB = document.getElementById('pasteB').value;
+      document.getElementById('pasteA').value = pB;
+      document.getElementById('pasteB').value = pA;
+      const nA = document.getElementById('nameA').textContent;
+      const nB = document.getElementById('nameB').textContent;
+      document.getElementById('nameA').textContent = nB;
+      document.getElementById('nameB').textContent = nA;
+      const sA = document.getElementById('statA').textContent;
+      const sB = document.getElementById('statB').textContent;
+      document.getElementById('statA').textContent = sB;
+      document.getElementById('statB').textContent = sA;
+      refreshKeySelectors();
+      if (state.tableA && state.tableB) runAnalysis();
+    });
+
+    document.getElementById('matchMode').addEventListener('change', (e) => {
+      document.getElementById('keySelectors').style.display = e.target.value === 'key' ? 'inline-flex' : 'none';
+    });
+
+    document.getElementById('btnRun').addEventListener('click', runAnalysis);
+    document.getElementById('chkDiffColsOnly').addEventListener('change', renderDiffResult);
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      state.page = 1;
+      renderDiffResult();
+    });
+
+    document.getElementById('filterPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.f-pill');
+      if (!btn) return;
+      document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filter = btn.dataset.filter;
+      state.page = 1;
+      renderDiffResult();
+    });
+
+    document.getElementById('btnExportXls').addEventListener('click', () => {
+      if (TRIAL_MODE) {
+        openUpgradeModal('导出彩色 Excel 对账报告为 Pro 版功能', '升级 <strong>¥6.9 Pro 永久离线版</strong>，即可一键导出带黄/红/绿差异高亮及金额汇总的 Excel (.xls) 文件，直接交差审阅！');
+        return;
+      }
+      if (!state.result) return showWarn('请先完成一次双表核对再导出。');
+      const htmlXls = E.generateDiffHtmlXls(state.result, {
+        title: `${document.getElementById('nameA').textContent} vs ${document.getElementById('nameB').textContent} · 隐私对账报告`,
+      });
+      downloadFile(htmlXls, '双表对账差异报告.xls', 'application/vnd.ms-excel;charset=utf-8');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (TRIAL_MODE) {
+        openUpgradeModal('导出差异 CSV 为 Pro 版功能', '升级 <strong>¥6.9 Pro 永久离线版</strong>，即可一键导出带 UTF-8 BOM 防乱码的纯差异明细 CSV！');
+        return;
+      }
+      if (!state.result) return showWarn('请先完成一次双表核对再导出。');
+      const csv = E.generateDiffCsv(state.result, true);
+      downloadFile(csv, '双表对账差异明细.csv', 'text/csv;charset=utf-8');
+    });
+
+    // Init UI
+    if (TRIAL_MODE) {
+      document.getElementById('trialBanner').classList.add('active');
+      document.getElementById('editionTag').textContent = '免费体验版';
+      document.getElementById('btnExportXls').innerHTML = '导出彩色 Excel <span class="pro-lock">Pro</span>';
+      document.getElementById('btnExportCsv').innerHTML = '导出差异 CSV <span class="pro-lock">Pro</span>';
+      document.getElementById('btnModeDup').innerHTML = '单表列内查重 <span class="pro-lock">Pro</span>';
+    }
+    bindInputPanel('A');
+    bindInputPanel('B');
+    loadPreset('bank');
+  </script>
+</body>
+</html>
