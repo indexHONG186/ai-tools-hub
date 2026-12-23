@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白模锁结构 · AI 建筑景观实景提示词工作台 Pro（离线隐私版）</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --muted-bg: #efede6;
+      --ink: #191816;
+      --sub: #5c5852;
+      --border: #dfdcd2;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --amber: #b45309;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 22px 20px 56px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 20px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+    .privacy-pill {
+      font-size: 12.5px;
+      color: var(--sub);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dropzone {
+      border: 1.5px dashed #b8b3a6;
+      background: #faf9f6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: border-color 0.15s;
+    }
+    .dropzone:hover { border-color: var(--accent); }
+    .dropzone img {
+      max-height: 170px;
+      max-width: 100%;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: none;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #292524;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      background: var(--muted-bg);
+      padding: 12px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+    .slider-row div { font-size: 12px; }
+    .slider-row input[type="range"] { width: 100%; margin-top: 4px; accent-color: var(--accent); }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; margin: 0; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--muted-bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    pre {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 16px;
+      border-radius: 10px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      max-height: 500px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      cursor: pointer;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { opacity: 0.92; }
+    .tip-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      font-size: 12.5px;
+      color: #78350f;
+    }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="tag" id="editionBadge">PRO 完整离线版 · 三重几何防漂移锁</span>
+        <h1>白模锁结构 · AI 建筑景观实景提示词工作台</h1>
+      </div>
+      <div class="privacy-pill">纯本地运行 · 图纸零上传 · 适配即梦 / Gemini / GPT / Nano Banana / MJ</div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2><span>1. 截图构图与建筑光影参数</span><span style="font-size:12px;color:#5c5852;font-weight:500;">修改任意项右侧实时刷新</span></h2>
+
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div style="font-size:13px;font-weight:700;">点击或拖入 SU / Rhino / Blender / D5 模型截图（可选）</div>
+          <div style="font-size:12px;color:#5c5852;" id="imgMeta">仅在本地浏览器测算画幅比例，绝不联网上传任何字节</div>
+          <input type="file" id="fileInput" accept="image/*" style="display:none" />
+          <img id="previewImg" alt="模型预览" />
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label>建筑 / 空间类型</label>
+            <select id="sceneType">
+              <option value="public">现代公共建筑 / 文化展馆</option>
+              <option value="commercial">现代商业街区 / 沿街首层商业</option>
+              <option value="campus">高校公寓 / 现代科教园区建筑</option>
+              <option value="coastal">滨海驿站 / 观景看台与咖啡馆</option>
+              <option value="courtyard">新中式 / 现代自然庭院住宅</option>
+              <option value="interior">室内公共阅读 / 餐饮美学空间</option>
+            </select>
+          </div>
+          <div>
+            <label>原图相机视角与透视</label>
+            <select id="cameraView">
+              <option value="eye_2pt">人视平视两点透视（24mm 移轴竖线垂直）</option>
+              <option value="eye_front">人视正立面一点透视（28mm 移轴）</option>
+              <option value="semi_aerial">半鸟瞰群体透视（35mm 俯视锁轮廓）</option>
+              <option value="courtyard_wide">庭院步道平视框景（24mm 广角）</option>
+              <option value="interior_wide">室内一点/两点广角透视（20mm 移轴）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label>季节时间与主立面来光方向</label>
+            <select id="lightMode">
+              <option value="summer_left">盛夏柔和蓝天 · 左前 35° 斜光照亮主立面（推荐）</option>
+              <option value="summer_right">盛夏柔和蓝天 · 右前 40° 斜光照亮主立面</option>
+              <option value="dusk_warm">傍晚微暖夕照与清透天光 · 室内暖光初亮</option>
+              <option value="overcast_soft">柔和漫射晴阴天 · 适合细腻石材与木质表现</option>
+            </select>
+          </div>
+          <div>
+            <label>核心外立面材质组合</label>
+            <input type="text" id="materials" value="浅暖灰石材幕墙、蜂蜜色木纹铝格栅、超白钢化玻璃、深灰金属檐口收边" />
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div>
+            <strong>主体占画面比例：<span id="subjVal">55</span>%</strong>
+            <input type="range" id="subjPct" min="25" max="80" value="55" />
+          </div>
+          <div>
+            <strong>天空留白占比：<span id="skyVal">25</span>%</strong>
+            <input type="range" id="skyPct" min="0" max="55" value="25" />
+          </div>
+          <div>
+            <strong>地面/前景占比：<span id="gndVal">20</span>%</strong>
+            <input type="range" id="gndPct" min="10" max="50" value="20" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>前 / 中 / 远三层植物组团配置（自动避让入口与主立面视线）</label>
+          <select id="plantingMode">
+            <option value="lush_summer">盛夏成熟多层次（前景侧缘乔木框景+斑驳树影 / 中景朴树乌桕配观赏草宿根花境 / 远景天际树冠衔接）</option>
+            <option value="urban_clean">清爽城市商业街面（精致树池冠幅乔木 + 低矮灌木花箱，留出开阔硬质铺装通行带）</option>
+            <option value="coastal_breeze">松弛滨海微风植被（芒草、狼尾草、滨海耐盐灌木组团与木甲板自然咬合）</option>
+            <option value="keep_hardscape">严格保留纯硬铺（仅利用既有树池微调绿意，不新增地面草坪花境）</option>
+          </select>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label>玻璃幕墙反射与内透表现</label>
+            <select id="glassMode">
+              <option value="clear_arch">高透超白建筑玻璃（自然映出天空云影与树冠，局部透见柔和室内暗部与灯光，拒绝死板蓝镜）</option>
+              <option value="warm_interior">首层商业/展厅高内透（温暖木质室内陈设清晰可辨，外层带微弱环境反射）</option>
+              <option value="no_glass">画面无大面积玻璃（专注粗粝石材、木材与混凝土肌理光影）</option>
+            </select>
+          </div>
+          <div>
+            <label>生活化人物尺度校准</label>
+            <select id="peopleMode">
+              <option value="natural_walk">3-5 组夏装青年行人与交谈访客（依门洞台阶校准真实身高，带自然接触阴影）</option>
+              <option value="sparse_calm">1-2 名远景漫步访客（极简克制，突出建筑静谧纯净感）</option>
+              <option value="empty_shot">纯净空镜（0 人物，专注建筑几何与光影摄影）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>自定义补充约束（如：保留入口原有楼号标识、水景倒影、防腐木平台等）</label>
+          <input type="text" id="customNote" placeholder="例如：保留原图主入口挑檐造型与原有楼号标牌，地面石材带微润反光质感" />
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="lockZoom" checked /> 强锁焦距（严禁推近放大主体）</label>
+          <label><input type="checkbox" id="lockAngle" checked /> 强锁机位（严禁旋转露出未见侧面）</label>
+          <label><input type="checkbox" id="lockColor" checked /> 强锁原分色与窗框分格</label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>2. 实时生成提示词（三引擎即拷即用）</span>
+          <span id="aspectLabel" style="font-size:12px;color:#0f766e;">画幅：原始比例锁定</span>
+        </h2>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="json">高精度中文 JSON（Gemini / GPT / Nano Banana 控图首选）</button>
+          <button class="tab-btn" data-tab="cn">即梦 / 可灵 / 通义 精炼中文版</button>
+          <button class="tab-btn" data-tab="en">Midjourney / ComfyUI 建筑摄影英文版</button>
+        </div>
+
+        <pre id="outputBox"></pre>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="copyCurrent()">一键复制当前提示词</button>
+          <button class="btn" onclick="downloadJson()">导出 .json 存档</button>
+          <button class="btn" onclick="savePreset()">保存为本地常用预设</button>
+        </div>
+
+        <div class="tip-box">
+          <strong>出图零翻车秘诀：</strong>将你的白模截图作为「参考图 / 底图」上传到生图工具后，直接粘贴上方 <strong>中文 JSON 提示词</strong>。工作台已自动剔除所有会诱导模型“拉近特写”的敏感词，并写入了天空/主体/地面三段构图锁，能最大程度保住原方案立面比例与开窗模数。
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已复制到剪贴板！</div>
+
+  <script>
+    window.__TRIAL_EDITION__ = true;
+    const TRIAL_MODE = true;
+    const STORE_URL = window.__AFDIAN_URL__ || 'https://afdian.com/a/indexhong';
+    if (TRIAL_MODE) {
+      document.getElementById('editionBadge').textContent = '免费在线体验版 · 完整离线 Pro 版仅需 ¥8.8 永久买断';
+      const cta = document.createElement('a');
+      cta.href = STORE_URL;
+      cta.target = '_blank';
+      cta.rel = 'noopener';
+      cta.textContent = '去爱发电获取完整离线 Pro 版（¥8.8 自动发货）→';
+      cta.style.cssText = 'display:inline-block;background:#0f766e;color:#fff;font-weight:700;font-size:13px;padding:8px 15px;border-radius:8px;text-decoration:none;';
+      document.querySelector('header').appendChild(cta);
+    }
+
+    const SCENE_MAP = {
+      public: { name: '现代公共文化建筑外景', style: '现代极简公建美学，舒展的建筑体量与自然绿意交融，盛夏季相', lens: '24mm f/3.5 专业移轴建筑广角镜头', road: '浅灰花岗岩火烧面广场铺装，板缝清晰自然' },
+      commercial: { name: '现代商业街区沿街透视', style: '松弛感城市商业街区，精致外摆与亲人尺度街道美学，盛夏季相', lens: '28mm 移轴广角镜头', road: '芝麻灰石材步行街铺装搭配精致金属排水沟盖板' },
+      campus: { name: '现代高校园区与公寓建筑', style: '明快清新的现代科教园区风貌，朝气蓬勃且克制耐看，盛夏季相', lens: '24mm 移轴建筑镜头', road: '整洁宽阔的沥青与透水砖慢行步道，路缘石收边利落' },
+      coastal: { name: '滨海景观驿站与观景构筑', style: '现代滨海松弛度假风，粗粝自然材质与清透海风光线结合', lens: '24mm 移轴广角镜头', road: '浅木色防腐木甲板与自然毛石汀步衔接' },
+      courtyard: { name: '现代东方自然庭院住宅', style: '静谧雅致的现代自然庭院，植物层次丰盈，光影温润克制', lens: '35mm 标准定焦建筑镜头', road: '青石板汀步与细腻洗米石园路' },
+      interior: { name: '现代室内美学公共空间', style: '温润自然的现代室内空间，材质肌理真实，采光通透柔和', lens: '20mm 室内移轴广角镜头', road: '哑光微水泥地面与温润橡木地板收口' }
+    };
+
+    const VIEW_MAP = {
+      eye_2pt: '人视平视两点透视机位，严格保持所有建筑竖向线条绝对垂直',
+      eye_front: '人视正立面一点透视机位，横平竖直，构图端正平衡',
+      semi_aerial: '半鸟瞰俯视透视机位，完整呈现建筑群体屋顶轮廓与场地道路关系',
+      courtyard_wide: '庭院人视步道平视机位，具有自然的前中远景空间纵深',
+      interior_wide: '室内人视广角机位，忠实保留吊顶、梁柱、门窗洞口与家具陈设位置'
+    };
+
+    const LIGHT_MAP = {
+      summer_left: {
+        time: '盛夏柔和蓝天日景',
+        env: '画面左前侧约 35° 水平偏角、太阳高度角约 48° 的柔和斜阳照亮建筑主立面大部，次要侧立面由清透漫射天光自然补光，严禁正面硬光平照',
+        shadow: '檐口下方、窗洞凹口与格栅构件投出清晰而柔和的向右后方斜影，亮部材质肌理清晰不过曝，暗部通透富有层次，严格保持原方案材质分色'
+      },
+      summer_right: {
+        time: '盛夏柔和蓝天日景',
+        env: '画面右前侧约 40° 水平偏角、太阳高度角约 45° 的柔和斜阳照亮建筑主立面，次要立面受漫射天光柔和过渡，形成鲜明体块转折感',
+        shadow: '挑檐与窗框向左后方投出立体斜影，地面铺装呈现自然斑驳树影，明暗交界干净利落'
+      },
+      dusk_warm: {
+        time: '盛夏傍晚黄金时刻至微蓝调时刻',
+        env: '低角度柔和暖金夕阳掠过主立面高处，天空呈现清透浅蔚蓝至暖杏色渐变，建筑室内透出2700K温暖克制的内透灯光',
+        shadow: '修长柔和的暖色斜影与清冷天光漫射暗部形成冷暖对比，轮廓清晰立体'
+      },
+      overcast_soft: {
+        time: '盛夏清透晴阴柔和漫射天光',
+        env: '均匀高级的天空漫射柔光包裹建筑体量，顶部天光略强、底部带有柔和接触暗部（AO），凸显材质原生细腻纹理',
+        shadow: '无生硬锐利黑影，凹口、檐下与植物根部具有极其细腻真实的柔和接触阴影'
+      }
+    };
+
+    const PLANT_MAP = {
+      lush_summer: {
+        fg: '画面左右上缘与侧边探入自然舒展的成熟乔木枝叶形成柔和框景，地面投下错落斑驳树影，中心主立面视线完全留空不遮挡',
+        mg: '沿建筑步道边缘、转角与平台高差处成组配置树冠宽展的朴树、乌桕与多头香樟，下层搭配宿根花卉、狼尾草与饱满灌木球，形成清晰可辨的乔灌草三层群落，严禁遮挡主出入口与建筑关键轮廓',
+        bg: '利用建筑两侧空隙与场地远端自然衔接退晕的城市成熟绿树冠层，随视距自然减弱饱和度与纹理对比'
+      },
+      urban_clean: {
+        fg: '前景保持开阔洁净的城市街道硬质铺装，仅在画面极边缘落入一缕柔和树影增强临场感',
+        mg: '结合既有树池与建筑退界，整齐点植冠形优美的榉树或娜塔栎，树池基部配修剪利落的低矮灌木花箱，留出宽敞顺畅的行人通行空间',
+        bg: '远景按原图轮廓自然呈现相邻城市街景与行道树树冠，空间层次分明'
+      },
+      coastal_breeze: {
+        fg: '前景角落点缀轻盈摇曳的观赏芒草与细叶狼尾草穗，光影清透自然',
+        mg: '围绕平台与台阶边缘布置抗风耐盐的滨海灌木组团、宿根草本与自然景石，与木甲板和建筑基座柔和咬合',
+        bg: '远景保留开阔通透的海岸天际线与远端低矮绿植背景，空气感清澈'
+      },
+      keep_hardscape: {
+        fg: '严格保留原图前景开阔硬质铺装与场地边界，不额外添加遮挡铺装的草坪或花境',
+        mg: '仅在原模型已有的树池或花箱位置还原健康的盛夏乔灌木，完全忠实于原场地硬景设计',
+        bg: '按原图空间边界自然收束远景环境与天际线'
+      }
+    };
+
+    const GLASS_MAP = {
+      clear_arch: '超白高透建筑钢化玻璃，完整保留原有窗框分格与洞口进深；玻璃表面随楼层高度和入射角自然映出柔和蓝天白云与树冠倒影，局部自然透见符合建筑功能的室内暗部空间与简约吊灯，绝不出现死板蓝镜或纯黑贴图',
+      warm_interior: '高通透超白玻璃幕墙，清晰展现首层温暖雅致的木质室内天花、展陈家具与柔和暖光照明，玻璃外表面叠加清淡真实的环境树影反射，内外空间交融',
+      no_glass: '忠实表现原方案实体材质表面肌理、缝隙拼贴与受光漫反射质感，无虚构玻璃幕墙'
+    };
+
+    const PEOPLE_MAP = {
+      natural_walk: '在广场步道、入口前区与平台停留点自然安排 3 至 5 组穿着清爽夏季日常服饰的青年行人与交谈访客，严格依据门洞高度与台阶踏步校准真实人体身高比例，人物脚下带真实接触阴影，动作自然松弛且不遮挡主入口视线',
+      sparse_calm: '仅在中远景步道边缘点缀 1 至 2 名自然漫步的夏装访客作为建筑尺度参照，画面整体宁静克制',
+      empty_shot: '纯净建筑摄影空镜，画面中不添加任何人物，纯粹通过门窗模数、台阶与成熟乔木校准体量尺度'
+    };
+
+    let currentTab = 'json';
+    let detectedAspect = '保持原模型截图完全一致的画幅宽高比';
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById('previewImg');
+        img.onload = () => {
+          img.style.display = 'inline-block';
+          const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+          const g = gcd(img.naturalWidth, img.naturalHeight);
+          detectedAspect = `严格锁定原图 ${img.naturalWidth}x${img.naturalHeight} 画幅比例`;
+          document.getElementById('imgMeta').textContent = `已本地识别：${img.naturalWidth} × ${img.naturalHeight} px（零上传）`;
+          document.getElementById('aspectLabel').textContent = `画幅：${img.naturalWidth}×${img.naturalHeight}`;
+          generate();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (TRIAL_MODE && btn.dataset.tab === 'json') {
+          showToast('体验版可预览中文精炼版，完整版解锁全套 JSON 控图引擎');
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        generate();
+      });
+    });
+
+    ['sceneType','cameraView','lightMode','materials','subjPct','skyPct','gndPct','plantingMode','glassMode','peopleMode','customNote','lockZoom','lockAngle','lockColor'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (TRIAL_MODE && id === 'sceneType' && !['public','coastal'].includes(document.getElementById('sceneType').value)) {
+          document.getElementById('sceneType').value = 'public';
+          showToast('免费体验版开放「现代公共建筑」与「滨海驿站」，完整版解锁全部 6 大场景');
+        }
+        document.getElementById('subjVal').textContent = document.getElementById('subjPct').value;
+        document.getElementById('skyVal').textContent = document.getElementById('skyPct').value;
+        document.getElementById('gndVal').textContent = document.getElementById('gndPct').value;
+        generate();
+      });
+    });
+
+    function buildPayload() {
+      const sc = SCENE_MAP[document.getElementById('sceneType').value];
+      const vw = VIEW_MAP[document.getElementById('cameraView').value];
+      const lt = LIGHT_MAP[document.getElementById('lightMode').value];
+      const pl = PLANT_MAP[document.getElementById('plantingMode').value];
+      const gl = GLASS_MAP[document.getElementById('glassMode').value];
+      const pp = PEOPLE_MAP[document.getElementById('peopleMode').value];
+      const mat = document.getElementById('materials').value.trim();
+      const note = document.getElementById('customNote').value.trim();
+      const subj = document.getElementById('subjPct').value;
+      const sky = document.getElementById('skyPct').value;
+      const gnd = document.getElementById('gndPct').value;
+
+      const locks = [];
+      if (document.getElementById('lockZoom').checked) locks.push('绝对禁止推近镜头或放大建筑主体');
+      if (document.getElementById('lockAngle').checked) locks.push('绝对禁止旋转相机机位或露出原图未见的侧面');
+      if (document.getElementById('lockColor').checked) locks.push('严格保留原图立面分色、开窗模数与构件比例不变');
+      const lockStr = locks.join('，') + '。';
+
+      const ratioStr = `${detectedAspect}，建筑主体位于原图固定位置（约占画面 ${subj}%），天空留白约占 ${sky}%，前景地面约占 ${gnd}%`;
+
+      return {
+        obj: {
+          "任务与还原约束": `将提供的 3D 模型截图转化为顶级建筑摄影师实拍的写实照片。严格保持原图建筑体量、立面开窗、屋顶轮廓与场地道路几何 100% 不变。${ratioStr}。${lockStr}在可用场地空间内自然深化高品质盛夏景观植物组团、真实玻璃反射与生活化尺度人物。${note ? '特别要求：' + note + '。' : ''}`,
+          "建筑类型分析": `${sc.name}，主要材质为${mat}。${vw}，${ratioStr}，${lockStr}`,
+          "场景与光效": {
+            "设计风格": sc.style,
+            "地点": "中国",
+            "时间": lt.time,
+            "环境光": lt.env,
+            "光影品质": lt.shadow,
+            "整体氛围": "清透真实的建筑实景摄影质感，树影、玻璃天空反射、材质肌理与自然人物活动协调呼应，拒绝廉价高饱和滤镜与过度锐化",
+            "景观设计": {
+              "前景": pl.fg,
+              "中景": pl.mg,
+              "远景": pl.bg
+            },
+            "植物配置": "选用适应当地气候的盛夏成熟乔灌草组合，树冠饱满有透光层次，严禁千篇一律的稀疏小树苗",
+            "人物活动": pp,
+            "天空处理": `${lt.time}，自然舒展的洁白云层与清透天空渐变，严格保持原图约 ${sky}% 的天空留白占比`,
+            "道路系统": sc.road,
+            "玻璃内透": gl
+          },
+          "摄影参数": {
+            "视角类型": sc.name,
+            "相机视角": `${vw}，${ratioStr}，${lockStr}`,
+            "镜头参数": sc.lens,
+            "相机型号": "尼康 Z9 (Nikon Z9) / 哈苏中画幅建筑摄影系统",
+            "光圈": "f/8",
+            "快门": "1/80s",
+            "拍摄技术": "高动态范围 (HDR) 包围曝光实拍，移轴矫正确保建筑竖向线条绝对垂直，高光云层与檐下暗部细节同时清晰呈现"
+          },
+          "画面表现": "ArchDaily 严选级写实建筑与景观竣工实景照片，忠实保留材料本色与微妙风化真实感。"
+        },
+        cnText: `【写实建筑竣工实景摄影 · 严格锁定原图几何构图】请将参考白模截图转化为顶级建筑摄影师实拍照片。严格保持原图建筑造型、体块比例、立面分色（${mat}）、门窗位置与道路边界 100% 不变，${ratioStr}，${lockStr}场景为${sc.name}，采用${lt.time}，${lt.env}；${lt.shadow}。景观层次：${pl.fg}；${pl.mg}。玻璃表现：${gl}。地面铺装：${sc.road}。${pp}。${note ? note + '。' : ''}使用 ${sc.lens}，f/8 包围曝光拍摄，建筑竖向线条严格垂直，色彩真实克制，ArchDaily 竣工实景照片质感。`,
+        enText: `Architectural photography of ${sc.name}, strict geometry-preserving img2img conversion from the reference 3D model screenshot. Keep exact building massing, facade proportions, window mullions, roofline, and site layout 100% unchanged (${mat}). ${vw}, subject occupies ~${subj}% of frame, sky ~${sky}%, foreground ground ~${gnd}%, strictly NO zooming in, NO cropping, NO camera rotation. Lighting: gentle directional oblique sunlight illuminating the primary facade, soft sky fill light on secondary walls, crisp architectural soffit shadows and dappled tree shadows on ${sc.road}. Lush multi-layered summer planting framing the edges without blocking the entrance, realistic low-iron architectural glass reflecting sky and tree canopies with subtle interior depth. Shot on Nikon Z9 with ${sc.lens} tilt-shift lens at f/8, perfectly vertical architectural lines, authentic ArchDaily completed project photography, natural color grading.`
+      };
+    }
+
+    function generate() {
+      const p = buildPayload();
+      const box = document.getElementById('outputBox');
+      if (currentTab === 'json') {
+        if (TRIAL_MODE) {
+          box.textContent = '// [免费体验版预览提示]\n// 完整离线 Pro 版支持一键生成完整 25 字段「三重防漂移锁」中文 JSON 提示词并导出存档。\n// 请切换上方「即梦 / 可灵 精炼中文版」免费体验，或点击右上角按钮获取完整离线 Pro 版（仅 ¥8.8 一次买断永久可用，24小时自动发货）。\n\n' + JSON.stringify({ "任务与还原约束": p.obj["任务与还原约束"], "提示": "完整版（¥8.8）解锁全部6大建筑空间、完整场景光效、前中远三层植物、玻璃内透与移轴摄影参数 JSON" }, null, 2);
+        } else {
+          box.textContent = JSON.stringify(p.obj, null, 2);
+        }
+      } else if (currentTab === 'cn') {
+        box.textContent = p.cnText;
+      } else {
+        box.textContent = p.enText;
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function copyCurrent() {
+      const txt = document.getElementById('outputBox').textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast('已复制提示词！直接粘贴到生图工具即可'));
+    }
+
+    function downloadJson() {
+      if (TRIAL_MODE) { showToast('完整版支持一键导出 JSON 预设存档'); return; }
+      const blob = new Blob([JSON.stringify(buildPayload().obj, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '建筑实景锁结构提示词_' + Date.now() + '.json';
+      a.click();
+    }
+
+    function savePreset() {
+      const state = {};
+      ['sceneType','cameraView','lightMode','materials','subjPct','skyPct','gndPct','plantingMode','glassMode','peopleMode','customNote'].forEach(id => {
+        state[id] = document.getElementById(id).value;
+      });
+      localStorage.setItem('arch_prompt_pro_preset', JSON.stringify(state));
+      showToast('已保存到本机浏览器，下次打开自动记忆！');
+    }
+
+    (function loadPreset() {
+      try {
+        const raw = localStorage.getItem('arch_prompt_pro_preset');
+        if (raw) {
+          const s = JSON.parse(raw);
+          Object.keys(s).forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = s[k]; });
+          document.getElementById('subjVal').textContent = document.getElementById('subjPct').value;
+          document.getElementById('skyVal').textContent = document.getElementById('skyPct').value;
+          document.getElementById('gndVal').textContent = document.getElementById('gndPct').value;
+        }
+      } catch (e) {}
+      generate();
+    })();
+  </script>
+</body>
+</html>
