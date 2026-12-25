@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>薪笺 · 工资条制图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#1a2541;font:15px/1.58 "Microsoft YaHei",sans-serif;--blue:#233dcb;--muted:#56617c}
+button,a,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none;background:transparent;font-weight:bold;padding:8px 14px;border:1px solid #c2c8d5;border-radius:8px}button:hover:not(:disabled),a:hover{border-color:var(--blue);color:var(--blue);background:#f0f3ff}button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f19e43;outline-offset:2px}
+header,main,footer{width:min(1120px,92%);margin:auto}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid #c8ceda}.brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900}.mark{background:var(--blue);border-radius:7px;color:#fff;font-size:23px;line-height:36px;width:36px;text-align:center;transform:rotate(-6deg)}header small{color:var(--muted);font-weight:500;font-size:14px}header b{font-size:13px;color:var(--blue)}
+main{display:grid;grid-template-columns:1.06fr 1fr;gap:40px;margin:36px auto 24px}main>*{min-width:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.35;margin:0 0 8px;letter-spacing:-.03em}h2{font-size:17px;margin:0}p,small{color:var(--muted)}p{margin:4px 0 16px}small{display:block;font-size:13px}label{font-size:14px;font-weight:600}
+#source{padding:16px 0 19px;border-bottom:1px solid #c8ceda}.tiny{font-size:13px;padding:5px 12px;background:#fff}
+textarea,select,input[type=month]{display:block;width:100%;max-width:100%;padding:9px 10px;border-radius:8px;background:#fff;border:1px solid #c4cbd9;min-width:0}input[type=month],select{height:44px;margin-top:5px}
+textarea{font-size:13px;tab-size:7;margin:10px 0 6px;resize:vertical;white-space:pre;height:118px;line-height:1.8}
+#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}#settings{border:0;padding:0;margin:0;min-width:0}
+#options{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#options label{font-weight:400;overflow-wrap:anywhere;border:1px solid #d5dae4;background:#fff;border-radius:7px;padding:7px 10px}#options label:has(:checked){color:#1f31a6;border-color:#7587df;background:#eef1ff}
+input[type=checkbox]{width:17px;height:17px;margin:0 7px 2px 0;vertical-align:middle;accent-color:var(--blue)}
+#preview{align-self:start;background:#e3e8f4;border:1px solid #dce1ec;padding:24px clamp(14px,2.5vw,34px);border-radius:20px}
+#count{font-weight:700;font-size:14px}#paper{margin:18px auto;display:grid;min-height:185px;place-items:center}
+canvas{width:100%;max-width:380px;box-shadow:0 6px 22px #13295019}
+nav{justify-content:center;font-size:14px}nav>button{padding:4px 11px;background:#fff}#person{max-width:66%;margin:0;height:37px;font-size:14px;width:auto;min-width:128px}
+#error{color:#912c17;background:#fff3e5;padding:14px 18px;border-radius:10px;font-weight:bold;overflow-wrap:anywhere}#error:empty{display:none}
+#approval{margin:19px 0 11px;display:block;font-weight:400}.primary{display:block;padding:12px;background:var(--blue);color:white;width:100%;text-align:center;margin:12px 0;border:1px solid var(--blue)}
+#notice{font-size:13px;min-height:20px;margin:6px 0 0;color:#394364}footer{font-size:13px;color:#596681;padding:15px 0 24px;border-top:1px solid #c8ceda}
+.demo{background:#fff;border-left:4px solid #233dcb;padding:15px;margin-top:18px}.demo strong{display:block;margin-bottom:6px}
+[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:1fr;gap:22px;margin:24px auto}header{height:65px}header small{display:none}#fields{gap:10px}#preview{padding:18px 14px}nav{gap:5px}nav button{padding:6px 10px}input[type=month],select{font-size:13px;padding:6px 3px}}
+</style></head>
+<body><header><div class="brand"><span class="mark">≋</span>薪笺<small>个人工资条制图</small></div><b>免费体验</b></header>
+<main><section>
+<h1>一张工资表，每人一张图</h1>
+<p>只排版你选的字段。实发金额直接取自原表，不计算薪资。</p>
+<fieldset id="settings"><div class="demo"><strong>模拟工资表 · 3 人，其中 2 人重名</strong>试试将核对工号切到“不使用”，再恢复工号，观察重名提醒。下方可勾选想显示的金额。<small>体验版仅用示例数据。¥8.8 离线版可粘贴自己的表格，批量下载 PNG。</small></div>
+<div id="fields">
+<label>工资月份<input type="month" id="month" required></label>
+<label>姓名列<select id="name"></select></label>
+<label>实发金额列<select id="net"></select></label>
+<label>核对工号 · 重名必选<select id="uid"></select></label>
+</div>
+<h2>图片上还要显示哪些金额？</h2>
+<div id="options"></div>
+<small>工号仅在本页核对。金额明细最多 12 项，空值显示「—」。请检查每一列，避免带出私密信息。</small>
+</fieldset></section>
+<section id="preview">
+<div class="line"><h2>逐人预览</h2><span id="count"></span></div>
+<div id="paper"><canvas id="slip" hidden aria-label="工资条预览"></canvas><div id="error" role="alert"></div></div>
+<nav id="nav" hidden><button id="prev" aria-label="上一人">←</button><select id="person" aria-label="切换明细"></select><button id="next" aria-label="下一人">→</button></nav>
+<a class="primary" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noopener noreferrer">完整版待上架 · 作者主页 ↗</a>
+<p id="notice" role="status"></p>
+</section></main>
+<footer>单行表头 · 每批最多 200 人 · 仅做个人明细排版。仅在获准的设备上处理工资表，核对收件人后单独发送，勿转发整包。</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample='姓名\t工号\t基本工资\t绩效奖金\t餐补\t个人扣款\t实发工资\t内部备注\n林晓\tA013\t5,000.00\t880.00\t260.00\t-540.00\t5,600.00\t示例甲\n姜雨\tA016\t4,800.00\t960.00\t260.00\t-510.00\t5,510.00\t示例乙\n林晓\tA024\t5,200.00\t700.00\t240.00\t-570.00\t5,570.00\t示例丙';
+const fail=msg=>{throw Error(msg)};
+const fold=s=>s.normalize('NFKC').replace(/\s/g,'').toUpperCase();
+const hidden=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/;
+const sensitive=/姓名|工号|员工号|员工编号|人员编号|员工编码|身份证|证件|卡号|账号|银行|电话|手机|地址|邮箱|密码|口令|联系|备注|证号|编号|^ID$|社保号|公积金号|ACCOUNT|PHONE|EMAIL|EMPLOYEEID|身份证号/;
+function parseTable(source){
+ const s=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(s.length>300000||hidden.test(s))fail('请检查隐藏字符，单次粘贴不超过 30 万字。');
+ let row=[],field='',inside=false,closed=false,items=[],line=1,start=1;
+ function endCell(){
+  if(row.length>=60||field.length>3000)fail('最多 60 列，每格最多 3000 字。');
+  row.push(field.trim());field='';closed=false;
+ }
+ function endRow(){
+  endCell();
+  if(row.some(Boolean))items.push({line:start,row});
+  if(items.length>201)fail('每批最多 200 人，请分批粘贴并保留表头。');
+  row=[];
+ }
+ for(let i=0;i<s.length;i++){
+  const ch=s[i];
+  if(inside){
+   if(ch==='"'){if(s[i+1]==='"'){field+='"';i++}else{inside=false;closed=true}}
+   else{if(ch==='\n')line++;field+=ch}
+  }else if(ch==='\t')endCell();
+  else if(ch==='\n'){endRow();start=++line}
+  else if(closed)fail('第 '+start+' 行引号后有多余内容。');
+  else if(ch==='"'&&!field)inside=true;
+  else field+=ch;
+ }
+ if(inside)fail('第 '+start+' 行的引号尚未闭合。');
+ endRow();
+ if(items.length<2||items[0].row.length<2)fail('请从表格复制至少两列，含一行表头和一行明细。');
+ const head=items.shift().row;
+ if(head.some(x=>x.length>24||/[\n\t]/.test(x)))fail('请使用 24 字内的单行表头。');
+ for(const it of items)if(it.row.length!==head.length)fail('第 '+it.line+' 行有 '+it.row.length+' 列，应为 '+head.length+' 列，请核对空列和换行。');
+ return {head,items};
+}
+function money(s,line,col,optional=false){
+ if(!s&&optional)return '—';
+ const t=s.replace(/^[¥￥]\s*/,'');
+ if(!/^[+-]?(?:\d{1,12}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$/.test(t))
+  fail('第 '+line+' 行第 '+(col+1)+' 列需填金额，最多 12 位整数和 2 位小数。请检查空值、公式及换行。');
+ let [n,d='']=t.replace(/,/g,'').split('.');
+ return n.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+d.padEnd(2,'0');
+}
+function getSlips(table,name,net,uid,cols,month){
+ if(!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month))fail('请选工资所属月份。');
+ if(name<0||net<0)fail('请指定姓名与实发金额列。');
+ const keys=[name,net,...cols];if(uid>=0)keys.push(uid);
+ if(new Set(keys).size!==keys.length)fail('姓名、工号和金额项必须来自不同列。');
+ const head=table.head;
+ if([net,...cols].some(c=>sensitive.test(fold(head[c]))))fail('请勿把身份、联系方式或备注列设为金额。');
+ if(/工号|编号|身份证|证件|银行|卡号|手机|电话|账号|^ID$/.test(fold(head[name])))fail('姓名列不能使用工号、电话或证件列。');
+ if(cols.length>12)fail('每张最多 12 个明细项。');
+ if(cols.some(c=>!head[c]||Array.from(head[c]).length>12))fail('勾选的明细标题需为 1 至 12 字。');
+ if(new Set(cols.map(c=>fold(head[c]))).size<cols.length)fail('勾选了同名的明细项，请先在原表中区分标题。');
+ const names=new Set(),ids=new Set();
+ return table.items.map(({line,row})=>{
+  const who=row[name],key=fold(who);
+  if(!key||Array.from(who).length>18||/[\t\n]/.test(who)||/^(总计|合计|小计|汇总|总合计|本页合计|TOTAL|姓名)$/.test(key)||/^\d+$/.test(key))
+   fail('请检查第 '+line+' 行姓名，删除汇总行、重复标题，姓名限 18 字。');
+  if(uid<0&&names.has(key))fail('第 '+line+' 行有重名，请选工号列核对后再导出。');
+  names.add(key);
+  if(uid>=0){
+   let id=fold(row[uid]);
+   if(!id||ids.has(id)||/[\t\n]/.test(row[uid]))fail('第 '+line+' 行工号为空、重复或含换行。');
+   ids.add(id);
+  }
+  return {who,line,month,total:money(row[net],line,net),details:cols.map(c=>[head[c],money(row[c],line,c,true)])};
+ });
+}
+function draw(canvas,slip){
+ const w=960,h=630+slip.details.length*83;
+ canvas.width=w;canvas.height=h;
+ const g=canvas.getContext('2d',{alpha:false});
+ function rect(x,y,width,height,color){g.fillStyle=color;g.fillRect(x,y,width,height)}
+ function label(s,x,y,size,weight=500,color='#19284a',align='left',max=840){
+  g.font=weight+' '+size+'px "Microsoft YaHei", Arial, sans-serif';
+  g.textAlign=align;g.fillStyle=color;
+  if(g.measureText(s).width>max)fail('第 '+slip.line+' 行的文字过长，请缩短姓名或明细标题。');
+  g.fillText(s,x,y);
+ }
+ rect(0,0,w,h,'#fffefa');rect(0,0,w,16,'#233dcb');
+ label('月度工资条',60,96,40,700);
+ label(slip.month.replace('-',' 年 ')+' 月',900,94,34,500,'#485473','right');
+ rect(60,136,w-120,2,'#d8dfee');
+ label(slip.who,60,214,40,700);
+ rect(60,258,840,186,'#233dcb');
+ label('实发金额（元）',98,318,31,500,'#e1ebff');
+ label(slip.total,96,404,62,700,'#fff','left',764);
+ let y=459;
+ for(const [title,amount] of slip.details){
+  label(title,60,y+54,31,500,'#4a5570','left',400);
+  label(amount,900,y+54,34,600,'#19284a','right',424);
+  rect(60,y+82,840,1,'#d9dfeb');y+=83;
+ }
+ for(let x=60;x<900;x+=24)rect(x,h-114,12,2,'#b8c1d3');
+ label('个人明细  /  请妥善保管',60,h-48,26,500,'#65718e');
+ label('粘贴行 '+String(slip.line).padStart(3,'0'),900,h-48,26,500,'#65718e','right');
+ return canvas;
+}
+
+let table=null,slips=[],idx=0,busy=false;
+const pro=!!$('source');
+const monthNow=new Date();
+$('month').value=monthNow.getFullYear()+'-'+String(monthNow.getMonth()+1).padStart(2,'0');
+const selected=id=>Number($(id).value);
+const desc=(s,i)=>String(i+1).padStart(2,'0')+' · '+(s||'无标题');
+function clearView(){
+ slips=[];$('error').textContent='';$('notice').textContent='';$('count').textContent='';
+ $('person').replaceChildren();$('nav').hidden=true;$('slip').hidden=true;$('slip').width=1;
+ if(pro){$('save').disabled=true;$('ok').checked=false;$('ok').disabled=true}
+}
+function update(){
+ clearView();
+ if(!table)return;
+ try{
+  const n=selected('name'),u=selected('uid'),t=selected('net'),extra=[];
+  for(const box of $('options').querySelectorAll('input')){
+   const c=+box.value;
+   box.parentNode.hidden=[n,u,t].includes(c);
+   if(box.parentNode.hidden)box.checked=false;
+   if(box.checked)extra.push(c);
+  }
+  slips=getSlips(table,n,t,u,extra,$('month').value);
+  idx=Math.min(idx,slips.length-1);
+  slips.forEach((x,i)=>{
+   const code=u>=0?' · '+table.items[i].row[u].slice(0,32):'';
+   $('person').add(new Option('第 '+x.line+' 行 · '+x.who+code,i));
+  });
+  $('nav').hidden=false;show(idx);
+  if(pro)$('ok').disabled=false;
+ }catch(e){clearView();$('error').textContent=e.message}
+}
+function show(i){
+ try{
+  idx=i;$('person').value=String(i);
+  $('prev').disabled=i===0;$('next').disabled=i===slips.length-1;
+  $('count').textContent=(i+1)+' / '+slips.length+' 人';
+  draw($('slip'),slips[i]).hidden=false;
+ }catch(e){clearView();$('error').textContent=e.message}
+}
+function load(text,example=false){
+ clearView();idx=0;table=null;
+ for(const key of ['name','uid','net','options'])$(key).replaceChildren();
+ $('fields').hidden=$('options').hidden=true;
+ if(!text.trim()){$('error').textContent='请先粘贴工资表，或载入示例。';return}
+ try{
+  const t=parseTable(text);
+  const preset={name:/^(姓名|员工姓名|名字)$/,net:/^(实发|实发工资|实发金额|实发合计|实发工资\(元\))$/,uid:/^(工号|员工编号|员工工号)$/};
+  for(const key of Object.keys(preset)){
+   const sel=$(key);
+   sel.add(new Option(key==='uid'?'不使用':'请指定',-1));
+   const ids=[];
+   t.head.forEach((s,i)=>{sel.add(new Option(desc(s,i),i));if(preset[key].test(fold(s)))ids.push(i)});
+   sel.value=ids.length===1?String(ids[0]):'-1';
+  }
+  t.head.forEach((s,i)=>{
+   if(!s||sensitive.test(fold(s)))return;
+   const label=document.createElement('label'),box=document.createElement('input');
+   box.type='checkbox';box.value=i;box.checked=example&&i>=2&&i<=5;
+   label.append(box,document.createTextNode(desc(s,i)));$('options').append(label);
+  });
+  table=t;$('fields').hidden=$('options').hidden=false;update();
+ }catch(e){$('error').textContent=e.message}
+}
+for(const key of ['uid','name','net','options'])$(key).onchange=update;
+$('month').oninput=update;
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);
+$('person').onchange=()=>show(selected('person'));
+function demo(){if(pro)$('data').value=sample;load(sample,true)}
+if(pro){
+ $('data').oninput=()=>load($('data').value);
+ $('clear').onclick=()=>{$('data').value='';load('');$('data').focus()};
+ $('example').onclick=demo;
+ $('ok').onchange=()=>{$('save').disabled=!$('ok').checked||!slips.length||busy};
+ window.addEventListener('pagehide',()=>{$('data').value='';load('')});
+}
+demo();
+
+
+</script></body></html>

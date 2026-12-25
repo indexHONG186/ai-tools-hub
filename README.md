@@ -14,6 +14,7 @@
 
 | 原创作品名称 | 公网在线试玩体验 | 完整版获取渠道 |
 | :--- | :--- | :--- |
+| **薪笺 · 离线工资条批量制图 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261226_pay_slips_pro.html) | 完整版待上架 |
 | **分表夹 · 离线批量拆表工具 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261225_sheet_split_pro.html) | 完整版待上架 |
 | **双表隐私对账找不同工作台 Pro（纯离线单文件版）** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261223_sheet_diff_pro.html) | 完整版待上架 |
 | **白模锁结构 · AI 建筑景观实景提示词工作台 Pro（离线单文件版）** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261223_arch_prompt_pro.html) | 完整版待上架 |
