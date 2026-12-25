@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>分表夹 · 离线批量拆表</title>
+<style>
+:root{--ink:#112f2a;--green:#056954;--line:#d8e2dd;--dim:#556e65;--soft:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;background:#eff3ee;color:var(--ink);font:14px/1.6 "Microsoft YaHei",sans-serif}
+main,header>div{max-width:1196px;width:94%;margin:auto}header{background:#103d34;color:white}
+header>div,.row,footer,.file{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header>div{padding:19px 0}header b{font-size:22px;letter-spacing:.5px}header small{font-size:12px;color:#b9e2ca}header svg{vertical-align:-7px;margin-right:10px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3vw,31px);line-height:1.35;letter-spacing:-.8px;margin-bottom:6px}h2{font-size:17px}h3{font-size:14px;margin-top:16px}
+p,small,footer{color:var(--dim);font-size:13px}button,select,input,textarea,a{font:inherit;color:inherit;max-width:100%}
+button,a,select,input,textarea,.pick{background:white;border:1px solid #c9d7d0;padding:8px 13px;border-radius:8px}
+button,a,.pick{cursor:pointer;font-weight:600;text-decoration:none}button:hover,a:hover,.pick:hover{background:#edf7ef;border-color:#79b09b}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #efa635}
+#save,.primary{background:var(--green);border-color:var(--green);color:white;text-align:center;padding:11px 18px}
+#save:hover,.primary:hover{background:#094738}.intro{margin:30px auto 23px}.intro .row{gap:8px}
+.grid{display:grid;grid-template-columns:minmax(320px,36%) minmax(0,1fr);gap:18px;align-items:start}
+section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;min-width:0}
+textarea{width:100%;margin:10px 0 6px;resize:vertical;min-height:118px;white-space:pre;tab-size:12;font:13px/1.75 Consolas,"Microsoft YaHei",monospace;background:var(--soft)}
+#source{font-size:12px;overflow-wrap:anywhere;margin:4px 0 12px}
+hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+select,#size{width:100%;height:41px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+[aria-pressed=true]{color:var(--green);border-color:#1a886b;background:#e8f6ec}
+#cols{display:flex;gap:6px;flex-wrap:wrap;max-height:140px;overflow:auto;margin:9px 0}
+#cols label{background:var(--soft);padding:5px 9px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}input[type=checkbox]{accent-color:var(--green);vertical-align:-2px;margin:0 6px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#356257;border-radius:11px;overflow:hidden;margin:16px 0}
+.stats div{background:#134b40;color:#d2e6de;padding:14px 18px;font-size:12px}
+.stats b{display:block;font:600 29px/1.23 "Segoe UI",sans-serif;color:#ecfffb}.stats div:nth-child(2) b{color:#c5f087}
+#groups{max-height:206px;overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:10px}
+.file{width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;flex-wrap:nowrap;text-align:left;padding:10px 12px}
+.file span:first-child{overflow-wrap:anywhere}.file span:last-child{white-space:nowrap}.file:last-child{border-bottom:none}
+.file[aria-pressed=true]{box-shadow:inset 3px 0 var(--green);font-weight:700}
+#peek{overflow:auto;max-height:230px;border-radius:8px;border:1px solid var(--line);margin:8px 0 13px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;white-space:pre}
+th,td{padding:9px 12px;border-bottom:1px solid #e7ede9;max-width:270px;overflow:hidden;text-overflow:ellipsis}
+th{background:#eff4f0;position:sticky;top:0}tr:last-child td{border:0}
+#info{color:#09694e;font-weight:600}#warn:not(:empty){background:#fff4dc;color:#884709;padding:10px;border-radius:7px;margin:11px auto}
+#groupLabel{overflow-wrap:anywhere}#error:not(:empty){color:#982e25;background:#fff0eb;padding:12px;border-radius:8px;margin:12px auto}
+.tip{font-size:12px;background:var(--soft);padding:11px 13px;border-radius:8px}footer{margin:16px auto 26px}#clear{color:#536860}
+[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.intro{margin:19px auto}section{padding:16px}header>div{padding:13px 0}.stats div{padding:11px}.stats b{font-size:23px}.intro .row{margin-top:6px}footer{display:block}}
+</style>
+<header><div><b><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M1 3h11l4 4h15v20H1z" fill="#c5f087"/><path fill="#103d34" d="M7 12h18v2H7zm0 5h7v5H7zm10 0h8v5h-8z"/></svg>分表夹 <small>　免费体验</small></b><small>浏览器本地处理　·　表格不上传</small></div></header>
+<main>
+<div class="row intro"><div><h1>一张总表，按需分发</h1><p>免费预览分组与可见列。批量导出独立 XLSX 需离线完整版（¥8.8）。</p></div><div class="row"><button id="demo">载入示例</button><button id="clear">清空</button><a class="primary" href="https://ifdian.net/a/indexHONG" rel="noopener noreferrer" target="_blank">完整版待上架 · 作者主页 ↗</a></div></div>
+<div class="grid">
+<section>
+<div class="row"><h2>原始明细</h2><button id="pick">导入 CSV / TSV</button><input hidden type="file" id="upload" accept=".csv,.tsv,.txt"></div>
+<textarea id="raw" rows="5" spellcheck="false" aria-label="粘贴表格" placeholder="在这里粘贴，包含一行表头"></textarea>
+<div class="row"><select id="sep" style="width:auto" aria-label="分隔符"><option value="">自动识别</option><option value="t">制表符</option><option value=",">英文逗号</option><option value=";">英文分号</option></select><small id="source"></small></div>
+<div id="error" role="alert"></div><hr>
+<h2>拆分方式</h2>
+<div class="two"><button id="byKey" aria-pressed="true">按列内容</button><button id="bySize" aria-pressed="false">按行数</button></div>
+<label id="keyBox">分组依据<select id="key"></select></label>
+<label hidden id="sizeBox">每份最多几行（不含表头）<input id="size" type="number" min="1" max="30000" value="100"></label>
+<h3>勾选要发出的列</h3><div id="cols"></div>
+<p>取消勾选的列不会写入表格。按列拆分时，分组值仍会出现在文件名中。</p>
+</section>
+<section>
+<div class="row"><h2>分发清单</h2><small id="info" role="status"></small></div>
+<div class="stats"><div>明细行数<b id="cnt">0</b></div><div>独立文件<b id="n">0</b></div><div>每份保留列<b id="nc">0</b></div></div>
+<p id="warn"></p><p id="ins">点选文件，预览前 5 行</p><div id="groups"></div>
+<h3 id="groupLabel">预览</h3><div id="peek"></div>
+<p class="tip">按文本保存，保留前导零和长编号。请先在原表中显示完整值。导出不保留公式、样式或合并单元格，空行忽略。请解压后逐份分发，切勿直接转发整个 ZIP。</p>
+</section>
+</div>
+<footer><span>单行表头　·　最多 30,000 行 / 100 列 / 30 万格 / 300 份　·　文件上限 5 MB</span><span>适用桌面版 Edge / Chrome</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const demoData="门店\t单号\t品项\t件数\t内部备注\n松林路店\t00001\t木纹笔盒\t12\t优先\n松林路店\t00002\t横线本\t30\t补单\n码头店\t00003\t黄铜书签\t16\t待确认\n青石巷店\t00004\t横线本\t24\t补单\n码头店\t00005\t木纹笔盒\t8\t自提\n青石巷店\t00006\t铅笔套装\t42\t自提";
+let data=[],header=[],files=[],cols=[],bySize=false,selected=0,example=false,source='',ver=0;
+const fail=message=>{throw Error(message)};
+function parse(s,delimiter){
+ s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(s.length>5000000) fail('文本超过 500 万字符，请分批处理。');
+ if(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(s)) fail('文本含控制字符。请粘贴表格，或导入纯文本文件。');
+ let out=[],row=[],field='',quoted=false,after=false,total=0;
+ function push(){if(field.length>32767)fail('单元格超出 Excel 的字符上限。');row.push(field);field='';after=false;if(row.length>100) fail('超过 100 列，请检查分隔符。')}
+ function commit(){push();if(row.some(v=>v!=='')){out.push(row);total+=row.length;if(out.length>30001||total>300100)fail('表格过大，请分批处理。')}row=[]}
+ for(let i=0;i<s.length;i++){
+  let ch=s[i];
+  if(quoted){if(ch==='"'){if(s[i+1]==='"'){field+='"';i++}else{quoted=false;after=true}}else field+=ch}
+  else if(ch===delimiter)push();
+  else if(ch==='\n')commit();
+  else if(after)fail('第 '+(out.length+1)+' 条记录引号后有多余字符，请检查分隔符。');
+  else if(ch==='"'&&!field)quoted=true;
+  else field+=ch;
+ }
+ if(quoted)fail('存在未闭合的双引号，请核对源表。');
+ commit();return out
+}
+function nameFor(label,i){
+ let v=Array.from(label.replace(/[<>:"/\\|?*\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'_')).slice(0,52).join('').replace(/[. ]+$/g,'');
+ return String(i+1).padStart(3,'0')+'_'+(v||'分表')+'.xlsx'
+}
+function reset(){
+ $('info').textContent='';$('error').textContent='';$('warn').textContent='';$('peek').replaceChildren();$('groups').replaceChildren();
+ $('groupLabel').textContent='预览';$('ins').textContent='输入明细后，在这里核对文件和行数。';
+ for(const k of ['cnt','n','nc'])$(k).textContent='0';files=[];if($('save'))$('save').disabled=true
+}
+function loadTable(){
+ reset();data=[];header=[];selected=0;
+ $('key').replaceChildren();$('cols').replaceChildren();$('source').textContent=source;
+ try{
+  const s=$('raw').value;if(!s)return;
+  const first=s.split(/\r?\n/,1)[0],d=$('sep').value;
+  const delim=d==='t'?'\t':d||(first.includes('\t')?'\t':first.includes(',')?',':first.includes(';')?';':'\t');
+  let rows=parse(s,delim);
+  if(rows.length<2)fail('请包含一行表头和至少一行数据。');
+  const head=rows.shift();
+  const bad=rows.findIndex(r=>r.length!==head.length);
+  if(bad>=0)fail('第 '+(bad+2)+' 条记录有 '+rows[bad].length+' 列，表头有 '+head.length+' 列。请检查分隔符或补齐空列。');
+  header=head;data=rows;
+  header.forEach((v,i)=>{
+   const label=(i+1)+' · '+(v.trim()||'无标题');
+   $('key').add(new Option(label,i));let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!example||i!==4;
+   c.onchange=render;l.append(c,label);$('cols').append(l)
+  });render()
+ }catch(e){$('error').textContent=e.message}
+}
+function render(){
+ reset();if(!data.length)return;
+ try{
+  cols=[...$('cols').querySelectorAll('input')].flatMap((c,i)=>c.checked?[i]:[]);
+  if(!cols.length)fail('至少保留一列。');
+  let size=Number($('size').value),col=Number($('key').value),blank=0,spaces=0,groups=new Map;
+  if(bySize&&(!Number.isInteger(size)||size<1||size>30000))fail('每份行数请输入 1 到 30000 的整数。');
+  data.forEach((r,i)=>{
+   let k=bySize?Math.floor(i/size):r[col];
+   if(!bySize){if(!k.trim()){blank++;k=null}else if(k.trim()!==k)spaces++}
+   if(!groups.has(k)){if(groups.size>=300)fail('超过 300 份，请换分组列或分批处理。');groups.set(k,[])}
+   groups.get(k).push(r)
+  });
+  files=[...groups].map(([k,rows],i)=>({name:nameFor(bySize?'第'+(k+1)+'批':k===null?'待核对_空白分组':k,i),rows,isolated:k===null}));
+  const total=files.reduce((n,f)=>n+f.rows.length,0);if(total!==data.length)fail('数量不符，已停止导出。');
+  $('cnt').textContent=data.length;$('n').textContent=files.length;$('nc').textContent=cols.length;$('info').textContent=total+' / '+data.length+' 行已分配';
+  $('warn').textContent=[blank?blank+' 行缺少归属，已隔离为待核对文件。':'',spaces?spaces+' 行分组值含首尾空格，已按原文区分。':'',bySize?'按行数依原顺序拆分，可能混合不同部门。':''].join('');
+  $('ins').textContent='点选文件，预览前 5 行 · 已排除 '+(header.length-cols.length)+' 列';
+  files.forEach((f,i)=>{let b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('span');b.className='file';s.textContent=f.name;n.textContent=f.rows.length+' 行';b.append(s,n);b.onclick=()=>peek(i);$('groups').append(b)});
+  peek(Math.min(selected,files.length-1));if($('save'))$('save').disabled=false;
+ }catch(e){reset();$('error').textContent=e.message}
+}
+function peek(i){
+ selected=i;const f=files[i];
+ [...$('groups').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('groupLabel').textContent='预览 · '+f.name;
+ const table=document.createElement('table');
+ [header,...f.rows.slice(0,5)].forEach((r,j)=>{const tr=table.insertRow();for(let c of cols){let el=document.createElement(j?'td':'th');el.textContent=r[c];el.title=r[c];tr.append(el)}});$('peek').replaceChildren(table)
+}
+function mode(v){bySize=v;$('bySize').setAttribute('aria-pressed',String(v));$('byKey').setAttribute('aria-pressed',String(!v));$('keyBox').hidden=v;$('sizeBox').hidden=!v;selected=0;render()}
+$('byKey').onclick=()=>mode(false);$('bySize').onclick=()=>mode(true);$('size').oninput=render;$('key').onchange=()=>{selected=0;render()};
+$('sep').onchange=loadTable;
+function replaceInput(s,label,ex=false){ver++;example=ex;source=label;$('sep').value='';$('raw').value=s;$('size').value=100;data=[];mode(false);loadTable()}
+$('raw').oninput=()=>{ver++;example=false;source='粘贴内容';loadTable()};
+$('raw').onfocus=()=>{if(example)$('raw').select()};
+$('demo').onclick=()=>replaceInput(demoData,'示例数据',true);
+$('clear').onclick=()=>{replaceInput('','');$('raw').focus()};
+$('pick').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';replaceInput('','读取中');const current=ver;
+ try{
+  if(!/\.(csv|tsv|txt)$/i.test(f.name)||f.size>5000000)fail('请选择 5 MB 内的 CSV、TSV 或 TXT 文件。Excel 请复制单元格。');
+  const a=await f.arrayBuffer();if(current!==ver)return;
+  let s,enc='UTF-8';
+  try{s=new TextDecoder(enc,{fatal:true}).decode(a)}catch{enc='gb18030';s=new TextDecoder(enc,{fatal:true}).decode(a)}
+  if(!s.trim())fail('文件为空。');replaceInput(s,enc.toUpperCase()+' · '+f.name)
+ }catch(e){if(current===ver){$('source').textContent='';$('error').textContent=e.message}}
+};
+
+$('demo').click();
+</script>
+</html>

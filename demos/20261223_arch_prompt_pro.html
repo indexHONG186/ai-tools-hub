@@ -366,7 +366,7 @@
       cta.href = STORE_URL;
       cta.target = '_blank';
       cta.rel = 'noopener';
-      cta.textContent = '去爱发电获取完整离线 Pro 版（¥8.8 自动发货）→';
+      cta.textContent = '完整版待上架 · 作者主页 ↗';
       cta.style.cssText = 'display:inline-block;background:#0f766e;color:#fff;font-weight:700;font-size:13px;padding:8px 15px;border-radius:8px;text-decoration:none;';
       document.querySelector('header').appendChild(cta);
     }
@@ -558,7 +558,7 @@
       const box = document.getElementById('outputBox');
       if (currentTab === 'json') {
         if (TRIAL_MODE) {
-          box.textContent = '// [免费体验版预览提示]\n// 完整离线 Pro 版支持一键生成完整 25 字段「三重防漂移锁」中文 JSON 提示词并导出存档。\n// 请切换上方「即梦 / 可灵 精炼中文版」免费体验，或点击右上角按钮获取完整离线 Pro 版（仅 ¥8.8 一次买断永久可用，24小时自动发货）。\n\n' + JSON.stringify({ "任务与还原约束": p.obj["任务与还原约束"], "提示": "完整版（¥8.8）解锁全部6大建筑空间、完整场景光效、前中远三层植物、玻璃内透与移轴摄影参数 JSON" }, null, 2);
+          box.textContent = '// [免费体验版预览提示]\n// 完整离线 Pro 版支持一键生成完整 25 字段「三重防漂移锁」中文 JSON 提示词并导出存档。\n// 请切换上方「即梦 / 可灵 精炼中文版」免费体验，或点击右上角按钮获取完整离线 Pro 版（¥8.8，待上架）。\n\n' + JSON.stringify({ "任务与还原约束": p.obj["任务与还原约束"], "提示": "完整版（¥8.8）解锁全部6大建筑空间、完整场景光效、前中远三层植物、玻璃内透与移轴摄影参数 JSON" }, null, 2);
         } else {
           box.textContent = JSON.stringify(p.obj, null, 2);
         }
