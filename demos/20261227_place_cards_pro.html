@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>折席 · 会议桌牌排版 免费体验 · 示例名单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#272722;background:#f6f5f0;font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;--accent:#92351f;--soft:#706e64;--line:#dfddd4}header,main,footer{width:min(1160px,93%);margin:auto}header,.row,.tabs,nav,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header{justify-content:space-between}header{padding:23px 0;border-bottom:1px solid #d6d4c8}.brand strong{font-size:25px;letter-spacing:2px}.brand svg{width:41px}small,.muted,footer,.hint{font-size:13px;color:var(--soft)}small{letter-spacing:1px}.edition{color:var(--accent);font-size:13px;font-weight:700}.heading{margin:27px 0 24px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,35px);letter-spacing:-1px}h2{font-size:17px}button,a.cta,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:8px}button,a.cta,select{padding:9px 14px;font-size:14px;font-weight:600;min-height:43px;cursor:pointer;touch-action:manipulation}button:hover:not(:disabled),a.cta:hover{border-color:#96826c;background:#faf5eb}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #3590a5;outline-offset:2px}a.cta,button.primary{background:#90351f;color:white;border:0;display:block;text-align:center;text-decoration:none;padding:13px 19px;font-size:15px}a.cta:hover,button.primary:hover:not(:disabled){background:#75220f}.primary:disabled{opacity:.5}.workspace{display:grid;grid-template-columns:minmax(0, .91fr) minmax(0,1.42fr);gap:20px;align-items:start}
+.panel{padding:23px;background:#fff;border:1px solid var(--line);border-radius:15px;min-width:0}.section+.section{border-top:1px solid var(--line);margin-top:20px;padding-top:19px}.hint{margin:8px 0 12px}input[type=text],textarea{display:block;width:100%;padding:11px 12px}textarea{background:#fcfcf9;resize:vertical;min-height:118px;height:146px;tab-size:11;white-space:pre;overflow:auto;line-height:1.8;font:14px/1.85 "Microsoft YaHei",sans-serif}label{display:block}.label{font-weight:600;font-size:14px;margin:14px 0 7px}.link{background:none;border:0;color:var(--accent);font-size:13px;padding:6px 4px}.tabs{gap:4px;background:#f0efe9;padding:4px;border-radius:10px;flex-wrap:nowrap}.tabs button{flex:1;min-width:0;padding:7px 9px;background:transparent;border:none;color:#67665e;white-space:nowrap}.tabs button[aria-pressed=true]{background:white;color:#272722;box-shadow:0 1px 4px #41392120}i{display:inline-block;width:12px;height:12px;background:var(--c);margin-right:6px;border-radius:50%;vertical-align:0}.notice{font-size:14px;color:#335c4a;margin-top:10px;overflow-wrap:anywhere}.notice[data-kind=bad]{color:#98260b;font-weight:600}.notice[data-kind=warn]{color:#945209}.stage{background-color:#ecece4;background-image:radial-gradient(#c8c8bc .8px,transparent 1px);background-size:16px 16px;border-radius:10px;min-height:310px;padding:40px 5%;display:flex;align-items:center;justify-content:center;margin:16px 0;position:relative}.stage svg{width:100%;height:auto;display:block;box-shadow:0 12px 24px -8px #261c0a34;background:white}.stage .flat{width:min(100%,390px)}.empty{font-weight:600;text-align:center}.stage[data-view=card] svg{transform:perspective(1150px) rotateX(8deg);transform-origin:bottom}.nav{display:flex;align-items:center;justify-content:center;gap:8px}.nav button{min-width:44px}.nav select{width:65%;min-width:0;text-overflow:ellipsis}.summary{font-size:14px;font-weight:700}.action{margin-top:19px;display:grid;gap:10px}.action .primary{width:100%}#picks{max-height:239px;overflow:auto}#picks label{padding:9px 6px;min-height:46px;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;cursor:pointer;border-top:1px solid #eee}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none}.note{font-size:13px;background:#f7f6f1;border-radius:9px;padding:13px;margin-top:16px;line-height:1.85}.note p{margin-top:4px}footer{padding:21px 0 30px}#paper,[hidden]{display:none!important}
+@media(max-width:820px){.workspace{grid-template-columns:1fr;gap:14px}.stage{min-height:180px;padding:28px 4%}.heading{margin:20px 0 14px}.panel{padding:17px}.tabs button{font-size:13px;padding:5px 7px;min-height:44px;flex-basis:auto}header{padding:13px 0}.brand strong{font-size:21px}.brand small{display:none}.nav select{flex:1}.row{gap:6px}textarea{height:116px}h2{font-size:16px}}@media(max-width:390px){.panel{padding:13px}.tabs button{padding:5px}.edition{font-size:12px}i{margin-right:3px}}
+</style></head><body>
+<div id="app">
+<header><div class="brand"><svg viewBox="0 0 50 38" fill="none" aria-hidden="true"><path d="M2 32 20 4H31L15 32Z" fill="#98351e"/><path d="M22 26 32 8 48 32H38L32 22 27 32H18Z" fill="#302d23"/></svg><strong>折席</strong><small>会议桌牌排版</small></div><span class="edition">免费体验 · 示例名单</span></header>
+<main>
+<div class="heading"><h1>一张纸，排两位。</h1><p class="muted">用示例名单试排 A4 桌牌。切换配色和纸型，展开查看折线。</p></div>
+<div class="workspace">
+<section class="panel">
+<div class="section"><h2>试试三份示例名单</h2><p class="hint">选择「席号冲突」，再点「修正后」查看变化。</p>
+<div id="cases" class="tabs"><button>常规</button><button>席号冲突</button><button>修正后</button></div>
+<table id="example" style="table-layout:fixed;width:100%;background:#f7f6f1;padding:9px;border-radius:8px;border-spacing:4px;font-size:13px;margin-top:12px;text-align:left"></table><div class="notice" id="notice" aria-live="polite"></div></div>
+<div class="section"><h2>桌牌样式</h2>
+<label class="label" for="title">会议名 <span class="muted">可留空 · 最多 24 字</span></label><input id="title" type="text" value="秋季设计交流会" maxlength="24" autocomplete="off" spellcheck="false">
+<div class="label">配色</div><div class="tabs" id="color" role="group" aria-label="配色"><button><i style="--c:#922f20"></i>朱砂</button><button><i style="--c:#125864"></i>松青</button><button><i style="--c:#222"></i>墨黑</button></div>
+<div class="label">A4 单面打印</div><div class="tabs" id="size" role="group" aria-label="纸张排布"><button>一页两张</button><button>一页一张</button></div>
+<p class="hint" id="dim"></p>
+</div></section>
+<section class="panel">
+<div class="row"><h2>效果预览</h2><div class="tabs" id="view"><button>正面</button><button>展开看折线</button></div></div>
+<div class="stage" id="stage"></div>
+<div class="nav"><button id="prev" aria-label="上一人">←</button><select id="who" aria-label="切换预览人员"></select><button id="next" aria-label="下一人">→</button></div>
+<p class="hint" id="fold"></p>
+<div class="note"><b>离线完整版 · ¥6.9</b><p>可粘贴自己的名单，勾选补印、打印校准页并通过浏览器另存 PDF。每批最多 200 人，适用于 Windows 电脑上的新版 Edge 或 Chrome。</p></div>
+<div class="action"><a class="cta" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noopener noreferrer">完整版待上架 · 作者主页 ↗</a><div class="muted">请认准对应单品。普通赞助不含软件。</div></div>
+</section></div></main>
+<footer>名单仅在当前页面处理。关闭页面前请自行保存原表，补印时请保留整份名单。</footer></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const themes=[
+  ['#922f20','#271c19','#af8960'],
+  ['#125864','#112e39','#69959a'],
+  ['#212121','#161616','#616161']
+];
+const fonts='"Microsoft YaHei","PingFang SC",sans-serif';
+const meter=document.createElement('canvas').getContext('2d');
+const escapeXML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const folded=s=>s.normalize('NFKC').toUpperCase().replace(/[\s\u200b-\u200d\ufeff]/gu,'');
+const seatKey=s=>folded(s).replace(/[‐‑–—]/g,'-').replace(/\d+/g,n=>n.replace(/^0+(?=\d)/,''));
+function readRows(raw) {
+  const rows=[], seats=new Map(), names=new Map(), warnings=[];
+  if(raw.length>32000)throw Error('粘贴内容过长。请分批处理，每批最多 200 人。');
+  const lines=raw.replace(/\r\n?/g,'\n').split('\n');
+  let first=true;
+  for(const [k,line] of lines.entries()){
+    if(!line.trim())continue;
+    const a=line.split('\t').map(v=>v.trim());
+    const [name,role='',seat='']=a, n=k+1;
+    if(first && name==='姓名' && a.length<=3 && (!role||/^(职务|部门|职位)$/.test(role)) && (!seat||/^(席号|座位号)$/.test(seat))){first=false;continue}
+    first=false;
+    const fail=s=>{throw Error('第 '+n+' 行'+s)};
+    if(a.length>3)fail('超过 3 列。请按姓名、职务、席号复制。');
+    if(!folded(name))fail('缺少姓名。请补齐，或删掉整行。');
+    if(/[“”"]/.test(line)&&/(^|\t)\s*"|"\s*(\t|$)/.test(line))fail('疑似含换行或引号，请先整理为一人一行。');
+    if(/[\u0000-\u0008\u000b-\u001f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff\ufffd]/u.test(line))fail('含不可见字符或换行。请清理后重试。');
+    if([...name].length>36||[...role].length>46||[...seat].length>16)fail('字段太长。姓名最多 36 字符，职务 46，席号 16。');
+    if(/^[^ \t]+[，,|｜][^ \t]+/.test(name))fail('可能分隔错误。请直接复制表格单元格，列间使用 Tab。');
+    if(seat){
+      const key=seatKey(seat);
+      if(seats.has(key))fail('与第 '+seats.get(key)+' 行席号冲突（'+seat+'）。请核对后再印。');
+      seats.set(key,n);
+    }
+    if(names.has(folded(name)))warnings.push('第 '+names.get(folded(name))+'、'+n+' 行重名，请核对职务或席号。');
+    else names.set(folded(name),n);
+    rows.push({name,role,seat,n});
+    if(rows.length>200)throw Error('超过 200 人，请分批处理。');
+  }
+  if(!rows.length)throw Error('等你粘贴名单。每行至少需要姓名。');
+  return {rows,warnings};
+}
+function widthOf(s,size,weight) {
+  meter.font=weight+' '+size+'px '+fonts;
+  const m=meter.measureText(s);
+  return Math.max(m.width,m.actualBoundingBoxLeft+m.actualBoundingBoxRight);
+}
+function fit(rows,key,max,width,weight){
+  let size=max;
+  for(const r of rows){
+    if(!r[key]) continue;
+    size=Math.min(size,Math.floor(max*width/Math.max(1,widthOf(r[key],max,weight))));
+  }
+  return size;
+}
+function plan(rows,small) {
+  const h=small?620:900;
+  const name=fit(rows,'name',small?211:292,1510,700);
+  const role=fit(rows,'role',small?58:74,1510,400);
+  const seat=fit(rows,'seat',small?54:65,495,700);
+  if(name<55||role<30||seat<27)throw Error('有字段缩小后难以辨认，请缩短最长的姓名、职务或席号。');
+  return {name,role,seat,h,count:small?2:1};
+}
+function svg(w,h,content,cl=''){
+  return '<svg class="'+cl+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" fill="none" aria-hidden="true" font-family=\''+fonts+'\'>'+content+'</svg>';
+}
+function face(row,layout,palette,title){
+  const {name,role,seat,h}=layout;
+  const [ink,black,gold]=themes[palette];
+  const label=(v,x,y,sz,color,weight=400,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+sz+'" font-weight="'+weight+'" fill="'+color+'">'+escapeXML(v)+'</text>';
+  const small=h===620, cap=small?89:117, base=small?125:155;
+  const ts=Math.min(small?46:54,Math.floor(980*50/Math.max(1,widthOf(title,50,700))));
+  const mid=(base+h-(row.role?(small?145:190):55))/2;
+  return '<rect width="1800" height="'+h+'" fill="white"/>'+
+    '<path d="M74 '+base+'H1726 M74 '+(h-41)+'H1726" stroke="'+gold+'" stroke-width="3"/>'+
+    '<path d="M74 '+(cap-8)+'l25 -34 25 34zM106 '+(cap-8)+'l22 -26 22 26z" fill="'+ink+'"/>'+
+    label(title,179,cap,ts,ink,700,'start')+label(row.seat,1724,cap,seat,ink,700,'end')+
+    label(row.name,900,Math.round(mid+name*.35),name,black,700)+
+    label(row.role,900,h-(small?83:113),role,ink);
+}
+function flat(row,lay,palette,title) {
+  const f=face(row,lay,palette,title), h=lay.h;
+  return svg(1800,h*2,'<g transform="rotate(180 900 '+(h/2)+')">'+f+'</g><g transform="translate(0 '+h+')">'+f+'</g>'+
+    '<path d="M0 '+h+'H1800" stroke="#868686" stroke-width="2" stroke-dasharray="13 12"/>'+
+    '<rect x="1" y="1" width="1798" height="'+(h*2-2)+'" stroke="#939393" stroke-width="2"/>','flat');
+}
+
+const sample='姓名\t职务\t席号\n林知远\t主持人\tA-01\n周宁\t建筑师\tA-02\n许嘉文\t项目负责人\tA-03\n陈蔚\t特邀嘉宾\tA-04\n苏以安\t策展人\tB-01';
+const duplicate='姓名\t职务\t席号\n周宁\t设计部\tA-01\n周宁\t会务组\tＡ-1\n唐乔\t致辞嘉宾\tA-03';
+const corrected=duplicate.replace('Ａ-1','A-02');
+let raw=sample, rows=[], palette=0, small=true, unfolded=false, current=0, layout=null;
+function tabs(id,value,fn){
+  const group=$(id);
+  function press(i){[...group.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}
+  [...group.children].forEach((b,i)=>b.onclick=()=>{press(i);fn(i)});
+  press(value);
+}
+function titleText(){return $('title').value.trim()}
+function preview(){
+  const stage=$('stage');
+  $('prev').disabled=current===0;
+  $('next').disabled=current>=rows.length-1;
+  $('who').disabled=!rows.length;
+  $('who').selectedIndex=rows.length?current:0;
+  stage.dataset.view=unfolded?'fold':'card';
+  if(!rows.length){stage.textContent='请先检查名单';$('fold').textContent='修正后会自动刷新。';return}
+  stage.innerHTML=unfolded?flat(rows[current],layout,palette,titleText()):svg(1800,layout.h,face(rows[current],layout,palette,titleText()));
+  $('fold').textContent=(unfolded?'沿外框裁下，虚线朝外形成屋脊。上半面倒置，折后两面正读。':'折后两面同款。切换到「展开看折线」核对方向。')+' 姓名全批统一约 '+(layout.name/10).toFixed(1)+' mm 字号。';
+}
+function update(reset=true){
+  if(reset)current=0;
+  const note=$('notice');
+  $('dim').textContent='折后每面 180 × '+(small?62:90)+' mm · 纵向纸张，沿外框裁切';
+  try{
+    const data=readRows(raw);
+    layout=plan(data.rows,small);
+    rows=data.rows;
+    note.dataset.kind=data.warnings.length?'warn':'ok';
+    note.textContent='共 '+rows.length+' 人 · '+Math.ceil(rows.length/layout.count)+' 页。'+data.warnings.slice(0,2).join(' ')+(data.warnings.length>2?' 另有 '+(data.warnings.length-2)+' 处重名。':'');
+  }catch(e){rows=[];layout=null;note.dataset.kind='bad';note.textContent=e.message}
+  $('who').replaceChildren(...(rows.length?rows.map((r,i)=>new Option((i+1)+' / '+rows.length+'　'+r.name+'　'+(r.seat||r.role),String(i))):[new Option('暂无有效名单','')]));
+  preview();
+  if(typeof selection==='function')selection(reset);
+}
+function start(){
+  tabs('color',0,i=>{palette=i;preview()});
+  tabs('size',0,i=>{small=!i;update(false)});
+  tabs('view',0,i=>{unfolded=!!i;preview()});
+  $('title').oninput=preview;
+  $('who').onchange=e=>{current=e.target.selectedIndex;preview()};
+  $('prev').onclick=()=>{current--;preview()};
+  $('next').onclick=()=>{current++;preview()};
+  if($('roster')){
+    const field=$('roster');
+    field.value=sample;
+    field.oninput=()=>{raw=field.value;update()};
+    $('clear').onclick=()=>{field.value='';field.oninput();field.focus()};
+    $('load').onclick=()=>{if(field.value && field.value!==sample && !confirm('载入示例会替换当前名单，继续吗？'))return;field.value=sample;field.oninput()};
+  }else{
+    function showExample(i){
+      raw=[sample,duplicate,corrected][i];
+      const table=$('example');table.replaceChildren();
+      raw.split('\n').forEach((s,k)=>{
+        const tr=table.insertRow();
+        s.split('\t').forEach(value=>{
+          const cell=document.createElement(k?'td':'th');cell.textContent=value;tr.append(cell);
+        });
+      });
+    }
+    tabs('cases',0,i=>{showExample(i);update()});
+    showExample(0);
+  }
+  update();
+}
+
+
+start();
+</script></body></html>
