@@ -14,6 +14,7 @@
 
 | 原创作品名称 | 公网在线试玩体验 | 完整版获取渠道 |
 | :--- | :--- | :--- |
+| **对名 · 离线文件批量改名 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261230_rename_box_pro.html) | 完整版待上架 |
 | **拼照 · 离线多人证件照排版 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261229_photo_sheet_pro.html) | 完整版待上架 |
 | **折席 · 离线会议桌牌排版 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261227_place_cards_pro.html) | 完整版待上架 |
 | **薪笺 · 离线工资条批量制图 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261226_pay_slips_pro.html) | 完整版待上架 |

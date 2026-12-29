@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对名 · 离线文件批量改名 免费试玩</title>
+<style>
+:root{--paper:#f4f5ef;--ink:#163630;--muted:#506760;--dark:#064e42;--line:#dbe3da;--bad:#a0381a;--mint:#d9f3df}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}button,input,textarea,select{font:inherit;color:inherit;min-width:0}
+button,a{cursor:pointer;text-decoration:none}button,a.cta{border-radius:9px;padding:9px 15px;font-weight:650;background:white;border:1px solid #bccfc7;display:inline-flex;gap:6px;align-items:center;justify-content:center;transition:background .15s}
+button:hover{background:#edf5eb}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus,input:focus,select:focus{outline:3px solid #c68623;outline-offset:2px}
+button.strong,.cta{color:white;background:var(--dark)!important;border-color:transparent}button.strong:hover:not(:disabled),a.cta:hover{background:#116e5e!important}
+a{color:var(--dark)}svg{flex:none;display:block}
+header{border-bottom:1px solid var(--line);background:#fff}nav,main{width:min(1210px,92%);margin:auto}
+nav,.row,.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:15px 0}.brand{justify-content:start;font-weight:900;font-size:23px;letter-spacing:2px}.edition{font-size:12px;letter-spacing:0;border-radius:5px;background:var(--mint);padding:3px 8px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.2vw,40px);letter-spacing:-1.1px;line-height:1.35}h2{font-size:19px;letter-spacing:.4px}
+p,small,.muted{color:var(--muted);font-size:14px}.hero{margin:30px 0 23px}.hero p{margin-top:6px;font-size:15px}
+.noWrite{padding:9px 14px;color:var(--dark);font-weight:650;border-radius:30px;border:1px dashed #85a9a0}
+.layout{display:grid;gap:20px;grid-template-columns:minmax(370px, .89fr) minmax(0,1.26fr);align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 3px 5px #24443804}
+section{padding:21px 23px}section+section{border-top:1px solid var(--line)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff0c9;border-radius:6px;color:#70560d;font-size:13px}
+#tray{border:1.5px dashed #9fb9ab;border-radius:12px;margin:14px 0 8px;padding:13px;background:#f5faf5}
+#tray.over{background:var(--mint);border-color:var(--dark)}#names{font:13px/1.65 Consolas,monospace;overflow-wrap:anywhere;color:#43665e;margin-top:7px}
+summary{cursor:pointer;color:var(--dark);font-size:14px;font-weight:bold}
+details p{margin-top:6px;overflow-wrap:anywhere}
+.small{font-size:13px;padding:6px 10px}.plain{border:0;background:transparent;padding:4px 0;font-size:14px;color:var(--dark)}
+#files{font-size:17px;font-weight:750}#map{display:block;background:#fafbf9;white-space:pre;tab-size:4;resize:vertical;width:100%;height:151px;min-height:100px;padding:12px;border:1px solid #b9ccc0;border-radius:10px;font:14px/1.9 Consolas,"Microsoft YaHei",monospace;margin:12px 0;overflow:auto}
+.fields{display:grid;grid-template-columns:minmax(96px,1fr) 79px 67px auto;align-items:end;gap:9px;margin:12px 0 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+input,select{display:block;background:white;border:1px solid #bbccc3;border-radius:8px;width:100%;padding:7px 8px;margin-top:4px;height:39px;font-size:15px}
+#generate{height:39px;font-size:14px}.preview{padding:0;display:flex;flex-direction:column}
+#banner{background:var(--dark);color:white;padding:23px 24px;position:relative;isolation:isolate;overflow:hidden}
+#banner:after{content:"";position:absolute;right:-82px;top:-128px;width:265px;height:265px;transform:rotate(30deg);border:2px solid #ffffff28;box-shadow:0 0 0 14px #fff1,0 0 0 29px #fff1,0 0 0 45px #fff1;border-radius:45px;z-index:-1}
+#banner.warn{background:#853919}#banner small{color:#fff;font-size:14px}
+#summary{display:block;font-size:25px;letter-spacing:.2px;margin-bottom:4px}
+.controls{padding:16px 20px;gap:6px}.controls button[aria-pressed=true]{color:#075542;background:#e0f2e4;border-color:#8fbc9e}
+#preview{max-height:370px;overflow-y:auto;margin:0 19px}
+.rec{display:grid;grid-template-columns:30px minmax(0,1fr) 16px minmax(0,1fr) minmax(70px,.65fr);gap:8px;padding:14px 5px;align-items:center;border-bottom:1px solid #e7ece5;font-size:14px}
+.rec>span{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:isolate}.rec>span:nth-child(4){font-weight:650}
+.rec.head{color:var(--muted);font-weight:600;font-size:13px;position:sticky;top:0;background:white;padding:8px 5px;border-bottom:1px solid #cadbd1}
+.rec.err{background:#fff4ed}.rec.err .badge{color:var(--bad);background:none}
+.rec .badge{font-size:12px;background:#e3f4e7;border-radius:5px;justify-self:end;padding:3px 6px;color:#17614b;text-align:left}
+.num,.arrow{color:#68817a;font:13px Consolas,monospace}.arrow{font-size:18px}
+.export{margin-top:14px;background:#fbfcf9;padding:20px;border-top:1px solid var(--line);gap:10px}.export p{max-width:31em}.export button,.export .cta{min-height:45px}
+#notice{margin:10px 0 0;color:var(--bad);overflow-wrap:anywhere;font-weight:600}#notice:empty{margin:0}
+.tip{padding:16px 6px 6px;display:flex;gap:11px;align-items:flex-start}.tip b{white-space:nowrap;color:var(--dark)}footer{padding:16px 0 36px}
+@media(max-width:990px){.layout{grid-template-columns:1fr;gap:14px}.noWrite{display:none}#map{height:139px}.hero{margin:22px 0 18px}nav,main{width:min(710px,93%)}}
+@media(max-width:600px){body{font-size:14px}.brand{font-size:21px}.row{gap:8px}nav{gap:6px}.hero p{font-size:14px}section,#banner,.export{padding:16px}#preview{margin:0 11px}.rec{grid-template-columns:21px minmax(0,1fr) 12px minmax(0,1fr);gap:5px;padding:10px 3px;font-size:13px}.rec .badge{grid-column:2/-1;justify-self:start}.rec.head>span:last-child{display:none}.fields{grid-template-columns:minmax(70px,1fr) 68px 62px;gap:6px}#generate{grid-column:1/-1}.controls{padding:13px}.tip{display:block}.noSmall{display:none}#map{font-size:13px}.export .cta,.export button{width:100%}#summary{font-size:21px}.panel{border-radius:15px}.cta{font-size:13px}.hero h1{font-size:24px}}
+</style></head>
+<body aria-busy="false">
+<header><nav><div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#064e42"/><path fill="#c7f67c" d="M7 11h21v5H7zM7 23h11v5H7z"/><path fill="none" stroke="white" stroke-width="3" d="M21 25h11m-5-5 5 5-5 5"/></svg>对名<span class="edition">免费试玩</span></div><div class="row"><span class="muted">本页使用 5 个示例文件名</span></div></nav></header>
+<main><div class="row hero"><div><h1>一张表，改好一批文件名</h1><p>复制 Excel 或 WPS 的两列，按原名配对。表格换了行序也能对上。</p></div><span class="noWrite">✓ 离线处理　✓ 保留原件</span></div>
+<div class="layout">
+<div class="panel">
+<section><div class="row"><h2>原文件</h2><span class="tag" id="mode"></span></div>
+<div id="tray"><div class="row"><span id="files"></span><button id="example" class="small" onclick="init(sample)">重载示例</button></div><div id="names"></div></div>
+<div class="row"><p>可修改示例对照、试填连续编号。试玩不读取实际文件。</p></div><div id="notice" role="alert"></div></section>
+<section><div class="row"><h2><label for="map" style="font-size:19px;color:inherit">改名对照表</label></h2><button class="plain" id="undo" disabled>撤回上次填表</button></div>
+<p>左列原全名，右列新全名，均含后缀。不要表头。</p>
+<textarea id="map" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="粘贴两列，或在下方生成连续编号"></textarea>
+<div class="row"><button class="small" id="fix">试试重名冲突</button><button class="plain" id="reset">恢复初始对照</button></div></section>
+<section><h2>快速编号</h2><p>按原文件名自然排序，生成两列并保留原扩展名。</p>
+<div class="fields"><label>前缀<input id="prefix" maxlength="80" value="附件_"></label><label>起始值<input id="start" value="1" inputmode="numeric" maxlength="6"></label><label>位数<select id="pad"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="generate">填入表格</button></div>
+</section></div>
+<div><div class="panel preview">
+<div id="banner" role="status"><strong id="summary"></strong><small id="hint"></small></div>
+<div class="row controls"><h2>改名预览</h2><button class="small" id="issues" aria-pressed="false">只看问题</button></div>
+<div id="preview" tabindex="0" aria-label="新旧文件名配对预览"></div>
+<div id="pages" class="row" style="padding:12px 18px 0;display:none"><button class="small" id="back">上一页</button><small id="counter"></small><button class="small" id="next">下一页</button></div>
+<div class="row export"><p>完整版 ¥6.9 · 可选本地文件，复制原名列，打包改名副本。</p><a href="https://ifdian.net/a/indexHONG" target="_blank" rel="noreferrer" class="cta">完整版待上架 · 作者主页 ↗</a></div>
+</div>
+<div class="tip"><b>怎么纠错</b><p>预览左边是粘贴行号。点击问题行的提示即可选中对应行。缺行时点「补行」，再在表尾填入新名。也可回到表格修改后重新粘贴。</p></div>
+</div></div>
+<footer><details><summary>支持哪些文件？名称有哪些限制？</summary>
+<p>完整版每批 1–500 个文件，合计不超过 128 MiB，单层目录，支持 PDF、DOC(X)、XLS(X)、PPT(X)、TXT、CSV、JPG、JPEG、PNG、WEBP、TIF(F)、BMP、GIF、DWG、DXF、SKP、ZIP。仅按扩展名检查，不解析文件内容。</p>
+<p>按 Unicode NFC 和大写形式比对，目标扩展名允许大小写变化。每个名称限 180 个 UTF-16 单元。禁止路径、Windows 保留设备名、首尾空格、开头或结尾的点、隐形控制字符及以 = + - @ 或全角等价符号开头的名称。完全空白的空行忽略，含空格的行会检查。对照表限 1000 行、20 万字符。</p>
+<p>仅对有权处理的文件操作。改名后的文件内容保持原样，外部引用不会跟随更新。ZIP 不加密，请解压到新空目录并注意保管。刷新或关闭页面会清空本页数据。</p></details></footer>
+</main><script>
+'use strict';
+const LIMIT=500, BYTES=128*1024*1024, CHARS=180, MAXTEXT=200000;
+const extList='pdf doc docx xls xlsx ppt pptx txt csv jpg jpeg png webp tif tiff bmp gif dwg dxf skp zip'.split(' ');
+const key=s=>s.normalize('NFC').toUpperCase().normalize('NFC');
+const suffix=s=>s.slice(s.lastIndexOf('.')+1);
+const byName=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'variant'});
+function nameFault(s){
+  if (!s) return '名称为空';
+  if (s.length>CHARS) return '名称过长';
+  if (s!==s.trim() || /[. ]$/.test(s)) return '首尾有空格或末尾有点';
+  if (/[<>:"/\\|?*\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/u.test(s) || /[\ud800-\udfff]/u.test(s)) return '有路径、非法或隐藏字符';
+  if (/^[=+@\-＝＋＠－]/u.test(s)) return '首字符不宜粘贴到表格';
+  if (/^(con|prn|aux|nul|clock\$|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³]) *(\.|$)/iu.test(s)) return 'Windows 保留名';
+  if (s.lastIndexOf('.')<=0 || s.startsWith('.') || !suffix(s)) return '请写全名称和扩展名';
+  return '';
+}
+function inputFault(files){
+  if (!files.length || files.length>LIMIT) return '每批请选择 1–500 个文件';
+  if (files.reduce((a,f)=>a+f.size,0)>BYTES) return '合计超过 128 MiB，请分批选择';
+  const seen=new Set();
+  for(const f of files){
+    const issue=nameFault(f.name);
+    if(issue) return f.name+' · '+issue;
+    if(!extList.includes(suffix(f.name).toLowerCase())) return f.name+' · 暂不支持此扩展名';
+    if(seen.has(key(f.name))) return f.name+' · 原文件重名，请分批处理';
+    seen.add(key(f.name));
+  }
+  return '';
+}
+function audit(files,raw){
+  if(raw.length>MAXTEXT) return {ok:false,rows:[],issues:1,reason:'对照表超出 20 万字符，请缩短'};
+  const lines=raw.replace(/\r\n?/g,'\n').split('\n');
+  if(lines.length>1000) return {ok:false,rows:[],issues:1,reason:'对照表含空行最多 1000 行'};
+  const rows=[], matched=new Set(), source=new Map(files.map(f=>[key(f.name),f]));
+  const old=new Map(),fresh=new Map();
+  function track(index,name,row,why){
+    if(!name) return;
+    const k=key(name), prior=index.get(k);
+    if(prior){prior.errors.add(why);row.errors.add(why);}
+    else index.set(k,row);
+  }
+  lines.forEach((line,i)=>{
+    if(line==='') return;
+    const parts=line.split('\t'), [from='',to='']=parts;
+    const file=source.get(key(from)), errors=new Set();
+    const row={line:i+1,from:file?.name||from,to,file,errors};
+    rows.push(row);
+    if(parts.length!==2) errors.add('需两列，用 Tab 分隔');
+    if(!file) errors.add('找不到原文件');
+    else matched.add(file);
+    track(old,from,row,'原名重复');
+    const issue=nameFault(to);
+    if(issue) errors.add(issue);
+    else if(file && suffix(to).toLowerCase()!==suffix(file.name).toLowerCase()) errors.add('扩展名改变');
+    track(fresh,to,row,'新名重复');
+  });
+  for(const file of files) if(!matched.has(file))
+    rows.push({from:file.name,file,to:'',errors:new Set(['缺少对应行'])});
+  const issues=rows.filter(x=>x.errors.size).length;
+  return {ok:files.length>0&&issues===0&&rows.length===files.length,issues,rows};
+}
+function series(files,prefix,start,pad){
+  return files.map((f,i)=>f.name+'\t'+prefix+String(start+i).padStart(pad,'0')+'.'+suffix(f.name)).join('\n');
+}
+
+
+const $=id=>document.getElementById(id), field=$('map');
+const sample=['扫描_3.pdf','扫描_4.pdf','扫描_5.pdf','扫描_6.pdf','扫描_10.pdf'].map(name=>({name,size:0}));
+let files=sample,original='',previous=null,errorsOnly=false,busy=false;
+function node(tag,text,cl=''){
+  const el=document.createElement(tag);el.textContent=text;el.className=cl;return el;
+}
+function alertText(s=''){$('notice').textContent=s;}
+function fillTable(s,save=true){
+  if(save)previous=field.value;
+  field.value=s;errorsOnly=false;alertText();draw();
+}
+function init(list){
+  files=list;previous=null;
+  const demo=list===sample;
+  $('mode').textContent=demo?'虚构示例':list.length?'本机文件':'等待选择';
+  $('files').textContent=list.length+' 个文件'+(list.length&&!demo?' · '+(list.reduce((a,f)=>a+f.size,0)/1048576).toFixed(2)+' MiB':'');
+  $('names').textContent=files.slice(0,3).map(f=>f.name).join('　')+(list.length>3?'　…':'');
+  $('fix').hidden=!demo;$('fix').style.display=demo?'':'none';
+  original=demo?series(files,'附件_',1,2):files.map(f=>f.name+'\t'+f.name).join('\n');
+  fillTable(original,false);
+}
+function locate(row){
+  field.focus();
+  if(!row.line){
+    const text=field.value+(field.value&&!field.value.endsWith('\n')?'\n':'')+row.from+'\t';
+    fillTable(text);
+    field.setSelectionRange(text.length,text.length);
+    field.scrollTop=field.scrollHeight;return;
+  }
+  const lines=field.value.split('\n'),start=lines.slice(0,row.line-1).reduce((a,x)=>a+x.length+1,0);
+  field.setSelectionRange(start,start+lines[row.line-1].length);
+  field.scrollTop=Math.max(0,(row.line-2)*parseFloat(getComputedStyle(field).lineHeight));
+}
+let page=0;
+const step=40;
+$('back').onclick=()=>{page--;draw(true);};
+$('next').onclick=()=>{page++;draw(true);};
+function draw(keep=false){
+  if(!keep)page=0;
+  const result=audit(files,field.value),valid=result.ok,n=result.issues;
+  const changed=result.rows.filter(x=>!x.errors.size&&x.to!==x.from).length;
+  $('banner').classList.toggle('warn',!!n);
+  $('summary').textContent=n?n+' 行需要处理':files.length?files.length+' 个文件全部配对':'请选择文件';
+  $('hint').textContent=result.reason||(n?'核对下方原因。修正所有问题后才能打包。':files.length?changed+' 个改名　'+(files.length-changed)+' 个保留原名　·　扩展名一致':'选中一批文件后再粘贴两列对照表。');
+  if(!n)errorsOnly=false;
+  $('undo').disabled=previous===null||busy;
+  $('issues').disabled=!n||busy;
+  $('issues').setAttribute('aria-pressed',String(errorsOnly));
+  $('issues').textContent=errorsOnly?'显示全部':'只看问题'+(n?' · '+n:'');
+  for(const id of ['generate','reset','copy'])if($(id))$(id).disabled=!files.length||busy;
+  if($('save'))$('save').disabled=busy||!valid||files===sample;
+  const frag=document.createDocumentFragment(),head=node('div','','rec head');
+  for(const t of ['行','原文件名','','新文件名','状态'])head.append(node('span',t));
+  frag.append(head);
+  const visible=errorsOnly?result.rows.filter(row=>row.errors.size):result.rows;
+  const total=Math.max(1,Math.ceil(visible.length/step));
+  page=Math.max(0,Math.min(page,total-1));
+  $('pages').style.display=total>1?'flex':'none';
+  $('counter').textContent=(page+1)+' / '+total+' 页';
+  $('back').disabled=page===0||busy;
+  $('next').disabled=page===total-1||busy;
+  for(const row of visible.slice(page*step,(page+1)*step)){
+    const bad=row.errors.size>0;
+    if(errorsOnly&&!bad)continue;
+    const item=node('div','','rec'+(bad?' err':''));
+    item.append(node('span',row.line||'–','num'),node('span',row.from||'空'),node('span','→','arrow'),node('span',row.to||'空'));
+    if(bad){
+      const b=node('button',Array.from(row.errors).join(' / ')+(row.line?'':' · 补行'),'badge');
+      b.onclick=()=>locate(row);item.append(b);
+    }else item.append(node('span',row.to===row.from?'保留':'可改名','badge'));
+    frag.append(item);
+  }
+  $('preview').replaceChildren(frag);$('preview').scrollTop=0;
+}
+$('generate').onclick=()=>{
+  if(!/^\d{1,6}$/.test($('start').value)){alertText('起始值需为 0–999999 的整数');return;}
+  fillTable(series(files,$('prefix').value,Number($('start').value),Number($('pad').value)));
+};
+$('undo').onclick=()=>{const restore=previous;previous=null;fillTable(restore,false);};
+$('issues').onclick=()=>{errorsOnly=!errorsOnly;draw();};
+$('reset').onclick=()=>fillTable(original);
+$('fix').onclick=()=>fillTable(original.replace('附件_02.pdf','附件_01.pdf'));
+field.oninput=()=>{alertText();draw();};
+field.onkeydown=e=>{
+  if(e.key==='Tab'&&e.altKey===false&&e.ctrlKey===false&&!e.shiftKey&&field.value.substring(0,field.selectionStart).split('\n').pop().match(/^[^\t]+$/)){
+    e.preventDefault();field.setRangeText('\t',field.selectionStart,field.selectionEnd,'end');draw();
+  }
+};
+init(sample);
+
+
+</script></body></html>
