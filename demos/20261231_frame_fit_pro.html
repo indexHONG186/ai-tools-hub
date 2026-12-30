@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>定幅 · 报名照批量裁剪压缩 | 免费试玩</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#172540;font:15px/1.55 "Microsoft YaHei",sans-serif;--blue:#214fdb;--line:#dce1e6;--fade:#57647a}
+main{max-width:1240px;padding:0 28px 32px;margin:auto}
+header,.row,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #d6dbe0}.brand{font-weight:800;font-size:23px}.brand small{font-size:12px;letter-spacing:1px;color:var(--fade);font-weight:500}
+.mark{width:34px;height:34px;background:var(--blue);display:grid;place-items:center;border-radius:10px}.mark:after{content:'';height:16px;width:13px;border:2px dashed white;border-radius:3px}
+a{color:var(--blue);text-underline-offset:4px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:-1px}h2{font-size:17px}small,.note,#brief{font-size:13px;color:var(--fade)}.lead{padding:25px 0 21px}.lead p{margin-top:7px}
+button,input,select,.btn{font:inherit;color:inherit;min-width:0;border:1px solid #cdd4df;background:#fff;padding:9px 12px;border-radius:8px}
+button,.btn{cursor:pointer;text-decoration:none;font-weight:600;text-align:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:hover:not(:disabled),.btn:hover{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:3px solid #e99031;outline-offset:2px}
+.primary,.btn{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover:not(:disabled),.btn:hover{color:white;background:#143baa}
+.grid{display:grid;grid-template-columns:minmax(250px,0.98fr) minmax(320px,1.44fr) minmax(265px,1.12fr);gap:16px;align-items:start}
+.box{border-radius:15px;border:1px solid var(--line);padding:20px;background:white;min-width:0}
+#list{max-height:398px;overflow:auto;margin:12px -6px 14px;padding:3px}
+.item{display:block;width:100%;text-align:left;padding:11px 10px;background:white;border:1px solid transparent;border-bottom-color:var(--line);font-weight:500}
+.item[aria-pressed=true]{border-color:#849fff;background:#edf3ff;color:#173fb0}
+.item strong,#current{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.item small{display:block;margin-top:4px;overflow-wrap:anywhere}.warn,.warn small{color:#a93b19}.ok{color:#0d7158}
+.chip{font:600 13px/1.6 Consolas,monospace;background:#eaf0ff;color:#234aad;padding:1px 8px;border-radius:5px}
+.tiny{font-size:13px;padding:6px 9px}#current{max-width:68%;flex:1}
+.stage{background-color:#e9edf4;background-image:radial-gradient(#c2ccdb 0.75px,transparent 1px);background-size:12px 12px;border-radius:9px;display:grid;place-items:center;min-height:280px;margin:16px 0 12px;padding:15px}
+#proof{max-height:280px;max-width:100%;display:block;box-shadow:0 5px 16px #13316521;margin:auto}
+#proof[hidden]{display:none}#details{margin-bottom:16px;min-height:42px;overflow-wrap:anywhere}
+.range{display:grid;grid-template-columns:60px 1fr 46px;align-items:center;gap:8px;font-size:13px;margin:12px 0}
+input[type=range]{width:100%;margin:0;padding:0;accent-color:var(--blue);cursor:pointer}
+output{text-align:right;font:14px Consolas,monospace;color:var(--blue)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.fields label,.unit{font-size:13px;color:var(--fade)}
+.fields input,select{display:block;width:100%;margin-top:5px;color:#152846;font:600 17px/1.4 Consolas,monospace}
+select{font:14px "Microsoft YaHei",sans-serif}
+#brief{margin-top:10px}hr{height:1px;border:none;background:var(--line);margin:18px 0}
+.wide,.btn{width:100%;display:block;margin:12px 0}
+#message{font-size:14px;min-height:23px;margin:10px 0}footer{margin-top:18px;align-items:flex-start;gap:6px}
+#hint{margin-top:14px}#remove{margin-right:4px}
+@media(max-width:990px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.queue{grid-column:1/-1}#list{display:flex;gap:6px;max-height:145px}.item{flex:0 0 190px}.queue .wide{width:auto;display:inline-block;margin:0 12px 0 0}}
+@media(max-width:680px){main{padding:0 12px 24px}header{padding:15px 0}.grid{grid-template-columns:minmax(0,1fr);gap:12px}.box{padding:16px}.stage{min-height:210px}#proof{max-height:220px}.lead{padding:20px 4px}.brand small{letter-spacing:0}.brand{gap:8px}.item{flex-basis:159px}#current{max-width:60%}footer{padding:0 4px}}
+</style>
+<main>
+<header><div class="brand"><span class="mark"></span>定幅 <small>报名照处理工具</small></div><div class="row"><span class="chip">免费试玩</span></div></header>
+<div class="lead row"><div><h1>按像素裁好，再核对文件大小</h1><p class="note">请照报名通知填写宽高和文件大小。预设仅供试算，成片需自行核对人物位置与清晰度。</p></div><button id="samples" class="primary">重载两张示例</button></div>
+<div class="grid">
+<section class="box queue"><div class="row"><h2>本批照片</h2><span class="chip" id="count">0</span></div>
+<div id="list"></div><p class="note">试玩仅用插画。点击任一示例，试试调整取景或文件大小。</p>
+<p class="note" id="hint">统一转为 JPG，透明区域填白。请使用静态图片。</p></section>
+<section class="box"><div class="row"><h2 id="current">取景预览</h2><button class="tiny" id="reset">还原取景</button></div>
+<div class="stage"><img id="proof" hidden alt="当前裁剪预览"><span class="note" id="empty">等待照片</span></div>
+<p class="note" id="details"></p>
+<label class="range">左右位置<input id="x" type="range" min="0" max="100" value="50"><output id="vx"></output></label>
+<label class="range">上下位置<input id="y" type="range" min="0" max="100" value="50"><output id="vy"></output></label>
+<label class="range">取景倍率<input id="zoom" type="range" min="100" max="200" value="100"><output id="vzoom"></output></label>
+<p class="note">仅调整当前照片。贴边的方向没有移动余量，增加倍率后可微调。取景框不能小于目标尺寸。</p>
+</section>
+<section class="box"><div class="row"><h2>整批规格</h2><button class="tiny" id="restore">恢复示例值</button></div>
+<div class="fields">
+<label>宽度 px<input id="w" type="number" value="295" min="60" max="1200"></label>
+<label>高度 px<input id="h" type="number" value="413" min="60" max="1200"></label>
+<label>下限 KB<input id="min" type="number" min="0" max="999" value="0"></label>
+<label>上限 KB<input id="max" type="number" min="1" max="1000" value="30"></label>
+</div>
+<label class="unit">文件大小换算<select id="unit"><option value="1024">1 KB = 1024 字节</option><option value="1000">1 KB = 1000 字节</option></select></label>
+<p id="brief"></p><hr>
+<button class="primary wide" id="run">处理整批照片</button>
+<div id="message" role="status" aria-live="polite"></div><p class="note">Pro 版 ¥6.9 · 支持本机照片和批量 ZIP 下载。试玩仅供预览。</p><a class="btn" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noreferrer">完整版待上架 · 作者主页 ↗</a>
+</section></div>
+<footer class="note"><span>本机处理 · 无需上传 · 不做美颜、换底或人脸审核</span><span>若报名系统指定官方工具，仍须按其要求处理。</span></footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function need(ok,msg){if(!ok)throw Error(msg)}
+function integer(id,lo,hi,label){
+  const s=$(id).value,n=Number(s);
+  need(/^\d+$/.test(s)&&n>=lo&&n<=hi,label+'需为 '+lo+' 至 '+hi+' 的整数');
+  return n;
+}
+function spec(){
+  const w=integer('w',60,1200,'宽度'),h=integer('h',60,1200,'高度');
+  const min=integer('min',0,999,'下限'),max=integer('max',1,1000,'上限');
+  need(min<=max,'下限不能超过上限');
+  const unit=Number($('unit').value);
+  return {w,h,low:min*unit,high:max*unit,unit};
+}
+function fits(bytes,s){return bytes>=s.low&&bytes<=s.high}
+function crop(W,H,s,t){
+  const scale=Math.min(W/s.w,H/s.h)*100/t.zoom;
+  need(scale>=1-1e-10,'裁区像素不足，减小取景倍率或换更大的原图');
+  const w=s.w*scale,h=s.h*scale;
+  return {x:(W-w)*t.x/100,y:(H-h)*t.y/100,w,h};
+}
+function raster(img,s,t){
+  const r=crop(img.width,img.height,s,t),c=document.createElement('canvas');
+  c.width=s.w;c.height=s.h;
+  const g=c.getContext('2d',{alpha:false});
+  g.fillStyle='white';g.fillRect(0,0,s.w,s.h);
+  g.imageSmoothingQuality='high';
+  g.drawImage(img,r.x,r.y,r.w,r.h,0,0,s.w,s.h);
+  return c;
+}
+function encode(c,q){
+  return new Promise((ok,fail)=>c.toBlob(b=>b&&b.type==='image/jpeg'?ok(b):fail(Error('浏览器无法编码 JPG')),'image/jpeg',q/100));
+}
+// Try high-quality candidates first. Actual encoded lengths need not be monotone.
+async function compress(canvas,s,active){
+  let small=Infinity,big=0;
+  for(let q=100;q>=35;q--){
+    if(!active())throw Error('设置已变更');
+    const blob=await encode(canvas,q);
+    small=Math.min(small,blob.size);big=Math.max(big,blob.size);
+    if(fits(blob.size,s))return {blob,q};
+  }
+  const reason=small>s.high?'超上限，请提高上限或降低尺寸':big<s.low?'低于下限，请换细节更多的原照':'未命中区间，请核对上下限';
+  throw Error(reason+'。实测 '+small+'–'+big+' 字节');
+}
+function checkRows(data){
+  const seen=new Map();
+  for(const row of data){
+    row.conflict=false;
+    const key=row.to.normalize('NFC').toUpperCase();
+    if(seen.has(key)){row.conflict=true;seen.get(key).conflict=true}
+    seen.set(key,row);
+  }
+}
+const neutral=()=>({x:50,y:50,zoom:100});
+function entry(file){
+  return {file,to:file.name.replace(/\.[^.]*$/,'')+'.jpg',t:neutral(),result:null,error:'',conflict:false};
+}
+async function decode(row){
+  const f=row.file;
+  need(/\.(jpe?g|png)$/i.test(f.name),'请改用 JPG 或 PNG');
+  need(f.size>0&&f.size<=12*1024*1024,'文件为空或超过 12 MiB');
+  const a=new Uint8Array(await f.slice(0,12).arrayBuffer());
+  need((a[0]===255&&a[1]===216&&a[2]===255)||[137,80,78,71,13,10,26,10].every((n,i)=>a[i]===n),'数据不是 JPG 或 PNG');
+  let image;
+  try{image=await createImageBitmap(f,{imageOrientation:'from-image'})}
+  catch{throw Error('图片无法解码，请换原文件')}
+  if(image.width*image.height>24000000){image.close();throw Error('图片超过 2400 万像素')}
+  row.size=image.width+' × '+image.height;
+  return image;
+}
+
+let rows=[],index=0,rev=0,view=0,busy=false,previous='',timer;
+const axes=['x','y','zoom'],fields=['w','h','min','max','unit'];
+function notice(text,bad=false){
+  $('message').textContent=text;$('message').className=bad?'warn':'';
+}
+function ready(){return rows.length>0&&!busy&&rows.every(r=>r.result&&!r.error&&!r.conflict)}
+function update(){
+  $('run').disabled=busy||!rows.length;
+  if($('save'))$('save').disabled=!ready();
+  if($('remove'))$('remove').disabled=!rows.length;
+  $('count').textContent=rows.length+' 张';
+  for(const id of [...axes,'reset'])$(id).disabled=!rows.length;
+  for(const k of axes){const v=rows[index]?.t[k]??neutral()[k];$(k).value=v;$('v'+k).value=v+'%'}
+  try{
+    const s=spec();
+    $('brief').textContent='含两端 '+s.low+' – '+s.high+' 字节。没有下限时填 0。';
+    $('brief').className='note';
+  }catch(e){$('brief').textContent=e.message;$('brief').className='warn';$('run').disabled=true}
+}
+function reason(r){return r.conflict?'输出同名，请改名后重选':r.error}
+function describe(r){
+  if(reason(r))return reason(r);
+  if(r.result)return '符合 · '+r.result.blob.size+' 字节';
+  return '待处理';
+}
+function list(){
+  const panel=$('list');
+  panel.replaceChildren();
+  rows.forEach((r,i)=>{
+    const b=document.createElement('button'),n=document.createElement('strong'),d=document.createElement('small');
+    b.className='item';b.setAttribute('aria-pressed',i===index);
+    n.textContent=r.file.name;b.title=r.file.name;
+    d.textContent=describe(r);d.className=reason(r)?'warn':r.result?'ok':'';
+    b.append(n,d);b.onclick=()=>select(i);panel.append(b);
+  });
+  if(!rows.length)panel.textContent='暂无照片';
+  update();
+}
+function show(blob){
+  const img=$('proof');
+  if(previous)URL.revokeObjectURL(previous);
+  previous=blob?URL.createObjectURL(blob):'';
+  if(previous)img.src=previous;else img.removeAttribute('src');
+  img.hidden=!blob;$('empty').hidden=!!blob;
+}
+async function preview(){
+  const ticket=++view,row=rows[index],d=$('details');
+  $('current').textContent=row?row.file.name:'取景预览';
+  $('empty').textContent=row?'正在预览…':'等待照片';
+  d.textContent='';d.className='note';show(null);
+  if(!row)return;
+  try{
+    const s=spec(),res=row.result;
+    if(res){
+      show(res.blob);
+      d.textContent='成片 '+s.w+' × '+s.h+' px · '+res.blob.size+' 字节 · '+(res.blob.size/s.unit).toFixed(2)+' KB · 质量档 '+res.q;
+      d.className='note ok';return;
+    }
+    const img=await decode(row);
+    let blob;
+    try{
+      if(ticket!==view)return;
+      const c=raster(img,s,row.t);
+      blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+    }finally{img.close()}
+    if(ticket!==view)return;
+    need(blob,'无法预览');show(blob);
+    d.textContent='原图 '+row.size+' px · '+(reason(row)||'取景预览，处理后查看 JPG 成片');
+    if(reason(row))d.className='note warn';
+  }catch(e){
+    if(ticket!==view)return;
+    $('empty').textContent='请检查照片或设置';d.className='note warn';d.textContent=e.message;
+  }
+}
+function select(i){
+  index=i;list();preview();
+  const b=$('list').children[i];
+  if(b){const parent=$('list');parent.scrollTop=b.offsetTop-parent.offsetTop-10;parent.scrollLeft=b.offsetLeft-parent.offsetLeft-10}
+}
+function cancel(){rev++;view++;busy=false;clearTimeout(timer)}
+function loadBatch(files){
+  cancel();rows=files.map(entry);checkRows(rows);index=0;
+  list();preview();notice(rows.length?'核对取景后，处理整批照片。':'请先选择照片。');
+}
+function change(){
+  cancel();for(const r of rows){r.result=null;r.error=''}
+  list();show(null);$('details').textContent='';$('empty').textContent='正在预览…';
+  notice('设置已更新，请重新处理整批。');
+  timer=setTimeout(preview,95);
+}
+for(const k of axes)$(k).oninput=()=>{if(rows[index]){rows[index].t[k]=Number($(k).value);change()}};
+for(const k of fields)$(k).oninput=change;
+$('reset').onclick=()=>{if(rows[index]){rows[index].t=neutral();change()}};
+$('restore').onclick=()=>{fields.forEach((k,i)=>$(k).value=[295,413,0,30,1024][i]);change()};
+async function run(){
+  if(!rows.length||busy)return;
+  let s;
+  try{s=spec()}catch(e){notice(e.message,true);return}
+  cancel();busy=true;
+  const ticket=rev,active=()=>ticket===rev;
+  for(const row of rows){row.result=null;row.error=''}
+  list();preview();
+  let i=0;
+  for(const row of rows){
+    if(!active())return;
+    notice('正在处理 '+(++i)+' / '+rows.length+' 张…');
+    if(row.conflict)continue;
+    try{
+      const img=await decode(row);
+      let c;
+      try{
+        if(!active())return;
+        c=raster(img,s,row.t);
+      }finally{img.close()}
+      const out=await compress(c,s,active);
+      if(!active())return;
+      row.result=out;
+    }catch(e){if(!active())return;row.error=e.message}
+  }
+  if(!active())return;
+  busy=false;
+  const bad=rows.filter(r=>!r.result);
+  select(bad.length?rows.indexOf(bad[0]):index);
+  notice(bad.length?bad.length+' 张需调整，整批暂停。请看照片列表。':rows.length+' 张均符合所设像素和字节范围。',!!bad.length);
+}
+$('run').onclick=run;
+
+// Two synthetic portraits only. No file access in this edition.
+async function portrait(side){
+  const c=document.createElement('canvas');c.width=760;c.height=840;
+  const g=c.getContext('2d');
+  function ellipse(x,y,a,b,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()}
+  function shape(path,color){g.fillStyle=color;g.fill(new Path2D(path))}
+  function line(path,color='#302539',width=8){g.lineWidth=width;g.lineCap='round';g.strokeStyle=color;g.stroke(new Path2D(path))}
+  g.fillStyle=side?'#b7dae7':'#fbefe0';g.fillRect(0,0,760,840);
+  g.translate(side?303:380,side?16:0);
+  const ink='#25253a',skin=side?'#e9a47d':'#ffbf92',shadow=side?'#cb7957':'#f29368';
+  if(!side){
+    ellipse(0,321,192,237,ink);ellipse(-127,427,86,129,ink);ellipse(127,427,86,129,ink);
+    ellipse(0,136,96,99,ink)
+  }else ellipse(0,270,178,186,ink);
+  shape('M-310 850 Q-300 664 -199 630 L0 569 199 630 Q300 664 310 850Z',side?'#2155c2':'#087a77');
+  shape('M-75 450 L-75 576 L-124 608 Q0 745 124 608 L75 576 75 450Z',skin);
+  shape('M-75 460L75 460 75 525Q-24 581 -75 561Z',shadow);
+  for(const x of [-155,155])ellipse(x,350,32,45,skin);
+  shape('M-155 284 Q-155 116 0 116 Q155 116 155 284 L143 398 Q122 504 0 536 Q-122 504 -143 398Z',skin);
+  shape(side?'M-166 310Q-137 260 -119 213 Q-90 251 20 214 L138 195 162 303 Q198 79 3 83 Q-172 65 -166 310':'M-162 319 Q-60 286 -24 177 Q6 255 166 295 Q160 92 0 92 Q-181 95 -162 319',ink);
+  for(let x of [-68,68]){
+    ellipse(x,340,10,16,ink);
+    line('M'+(x-24)+' 299 q24 -11 48 0',ink,9);
+    ellipse(x*1.36,399,27,13,shadow);
+    if(side){g.lineWidth=6;g.strokeStyle=ink;g.beginPath();g.arc(x,348,53,0,Math.PI*2);g.stroke()}
+  }
+  if(side)line('M-14 340 Q0 331 14 340',ink,6);
+  line('M1 358 L-9 390 L8 391',shadow,7);line('M-35 438 Q0 462 35 438','#933943',7);
+  shape('M-146 612 L-87 563 0 653 -75 730Z M146 612 L87 563 0 653 75 730Z','#fffaf4');
+  for(let y of [718,780])ellipse(0,y,7,7,'#fffaf4');
+  const b=await new Promise(ok=>c.toBlob(ok));
+  return new File([b],side?'示例乙.png':'示例甲.png',{type:'image/png'});
+}
+async function samples(){
+  const files=await Promise.all([portrait(false),portrait(true)]);
+  loadBatch(files);await run();
+}
+$('samples').onclick=samples;samples();
+
+</script></html>
