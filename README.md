@@ -14,6 +14,7 @@
 
 | 原创作品名称 | 公网在线试玩体验 | 完整版获取渠道 |
 | :--- | :--- | :--- |
+| **双印 · 离线双面卡片校正排版 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20270101_dualprint_pro.html) | 完整版待上架 |
 | **定幅 · 离线报名照批量裁剪压缩 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261231_frame_fit_pro.html) | 完整版待上架 |
 | **对名 · 离线文件批量改名 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261230_rename_box_pro.html) | 完整版待上架 |
 | **拼照 · 离线多人证件照排版 Pro** | [点击在线免费试玩](https://indexhong186.github.io/ai-tools-hub/demos/20261229_photo_sheet_pro.html) | 完整版待上架 |

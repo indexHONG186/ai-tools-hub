@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>双印 · 双面卡片校正排版</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:0 32px 28px;background:#f3f4ee;color:#173631;font:15px/1.6 "Microsoft YaHei",sans-serif;--teal:#006755;--fog:#eff4ef;--muted:#506b65}header,section,.line,.toggle,.brand,aside,nav{display:flex;gap:12px;align-items:center}header,section,aside{justify-content:space-between}header{padding:22px 0}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:2px}h2{font-size:17px}small,.hint{font-size:13px;color:var(--muted)}.brand:before{content:"";width:24px;height:18px;transform:rotate(-15deg);background:#ec703f;border:2px solid #fff;box-shadow:-6px 5px 0 var(--teal);border-radius:5px;margin-left:7px}.mode{font-size:12px;padding:2px 10px;border-radius:20px;background:#d7eae0;color:var(--teal)}main{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(340px,1fr);gap:18px}article,aside,dialog{background:white;border:1px solid #dbe1d9;border-radius:20px;padding:22px;min-width:0}article{display:flex;flex-direction:column;gap:14px}aside{margin-top:18px;gap:24px;justify-content:flex-start}button,a,input{font:inherit;color:inherit}button,a{text-decoration:none;border:none;background:var(--fog);border-radius:9px;padding:9px 15px;font-weight:600;cursor:pointer;font-size:14px;line-height:1.5}button:hover,a:hover{box-shadow:0 0 0 2px #7eb8ab inset}button:disabled{opacity:.42;cursor:default;box-shadow:none}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ed8d52;outline-offset:2px}.primary,button[aria-pressed=true]{color:white;background:var(--teal)}.toggle{gap:4px}.toggle button{min-width:76px}.toggle b{font-size:11px;margin-left:4px}.line,section,nav{flex-wrap:wrap}.line>button{flex:1}#stage{background:#1e3937;display:grid;place-items:center;border-radius:13px;overflow:hidden;min-height:220px;position:relative;flex:1}#work{display:block;width:100%;touch-action:none;cursor:crosshair}#empty{position:absolute;color:#e1f3e9;text-align:center;pointer-events:none;max-width:86%}#empty strong{font-size:21px}label{font-size:14px;font-weight:600}input[type=text]{display:block;margin-top:6px;width:100%;padding:10px 12px;border-radius:9px;background:#fafbf8;border:1px solid #b9ccc4;font-weight:400}input{accent-color:var(--teal)}input[type=range]{flex:1;min-width:60px;margin:0}output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}#proof{width:100%;max-height:274px;object-fit:contain;display:block;background:#e9eee9;border-radius:10px}.status{font-size:14px;font-weight:600;color:var(--teal)}.bad{color:#b03b16}#bar{padding:10px 12px;background:var(--fog);border-radius:9px}#paper{width:76px;display:block;border:1px solid #d0ddd6;box-shadow:0 4px 10px #153a2820}#inspect{padding:0;background:white}aside div{flex:1}aside h2{margin-bottom:6px}aside .primary,aside a{padding:13px 22px}#check{display:flex;align-items:start;gap:6px;margin-top:8px}#check input{width:17px;height:17px;flex-shrink:0}dialog{max-width:min(660px,95vw);max-height:90dvh;color:inherit}dialog::backdrop{background:#0d292bcc}#full{width:100%;display:block;border:1px solid #dbe1d9;margin-top:10px}footer{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+@media(max-width:860px){main{grid-template-columns:1fr}body{max-width:680px;padding:0 16px 24px}aside{flex-wrap:wrap;gap:14px}aside .primary,aside a{width:100%;text-align:center}#proof{max-height:320px}article,aside{padding:16px}header{flex-wrap:wrap;gap:8px}.brand small{display:none}header{padding:15px 0}}
+@media(max-width:450px){body{padding:0 10px 20px}article,aside{padding:13px}button,a{padding:9px 10px;font-size:13px}.line{gap:8px}.toggle button{min-width:65px}#stage{min-height:150px}.brand{gap:7px}#paper{width:60px}.line>button{padding:9px 4px}#empty strong{font-size:16px}h1{font-size:21px}}
+.line>button{flex:0 0 auto;white-space:nowrap}
+</style>
+<header><div class="brand"><h1>双印</h1><small>双面卡片校正排版</small><span class="mode">免费试玩</span></div><nav><button id="again">重置样卡</button></nav></header>
+<main><article>
+<section><div class="toggle"><button id="a">正面<b id="da"></b></button><button id="b">背面<b id="db"></b></button></div><small>虚构样卡 · 可拖动</small></section>
+<div id="stage"><canvas id="work" width="960" height="640" tabindex="0" aria-label="调整四角，按数字 1 至 4 选点，再按方向键微调"></canvas><div id="empty"></div></div>
+<section><h2>对准卡片四角</h2><div class="line"><button id="turn">顺时针转 90°</button><button id="reset">全图</button></div></section>
+<p class="hint">先把字转正。由左上开始，顺时针拖动四个点到卡角。点选后用方向键微调，按住 Shift 加快。</p>
+<p id="bar" class="status" role="status"></p>
+</article>
+<article><section><h2 id="proofTitle">校正预览</h2><small>85.6 × 54 mm</small></section>
+<canvas id="proof" width="1011" height="638"></canvas>
+<label>用途 <small>· 两面共用，最多 22 字</small><input id="purpose" autocomplete="off" spellcheck="false" type="text" maxlength="22" placeholder="如 星河馆年卡登记"></label>
+<div class="line"><label for="level" id="which">水印位置</label><input type="range" min="18" max="82" id="level" value="50"><output id="height"></output></div>
+<div class="line"><label for="alpha">两面浓度</label><input type="range" min="30" max="95" id="alpha" value="65"><output id="opacity"></output></div>
+<p class="hint">分别调节两面的水印高度。确保用途清晰，避开重要文字与图案。</p>
+</article></main>
+<aside><button id="inspect" aria-label="查看整页"><canvas id="paper" width="420" height="594"></canvas></button>
+<div><h2>A4 纵向单页　·　<button id="view">放大核对 ↗</button></h2>
+<p class="hint">试玩仅用样卡，使用虚构用途即可。Pro 版 ¥6.9，可选本机照片并保存 PDF。</p></div><a class="primary" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noreferrer">完整版待上架 · 作者主页 ↗</a></aside>
+<footer>样卡仅作演示 · 本页不接收照片 · 操作可随时重置</footer>
+<dialog id="dialog"><section><h2>整页预览</h2><button id="close">关闭</button></section><canvas id="full"></canvas></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), px=mm=>Math.round(mm*300/25.4);
+const cw=px(85.6),ch=px(54), edge=(v,a,b)=>Math.min(b,Math.max(a,v));
+function canvas(w,h){
+ const c=document.createElement('canvas'); c.width=w;c.height=h;return c;
+}
+function flat(c){const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return g}
+function valid(p,w,h){
+ if(p.length!==4||!p.every(([x,y])=>x>=0&&x<=w&&y>=0&&y<=h))return false;
+ for(let i=0;i<4;i++){
+  const [x,y]=p[i],[a,b]=p[(i+1)%4],[c,d]=p[(i+2)%4];
+  if((a-x)*(d-b)-(b-y)*(c-a)<400 || Math.hypot(a-x,b-y)<24)return false;
+ }
+ return p[0][0]+p[3][0]<p[1][0]+p[2][0]&&p[0][1]+p[1][1]<p[2][1]+p[3][1];
+}
+// Map pixel centres in the unit square to a quadrilateral with a projective transform.
+function warp(s){
+ const [[x,y],[r,t],[a,b],[l,k]]=s.p, w=s.img.width,h=s.img.height;
+ const dx=x-r+a-l,dy=y-t+b-k,det=(r-a)*(k-b)-(l-a)*(t-b);
+ const m=(dx*(k-b)-dy*(l-a))/det,n=((r-a)*dy-(t-b)*dx)/det;
+ const A=r-x+m*r,B=l-x+n*l,D=t-y+m*t,E=k-y+n*k;
+ const c=canvas(cw,ch),g=c.getContext('2d'),out=g.createImageData(cw,ch),dst=out.data,src=s.data;
+ for(let j=0,q=0;j<ch;j++){
+  const v=(j+.5)/ch;
+  for(let i=0;i<cw;i++){
+   const u=(i+.5)/cw, z=1+m*u+n*v;
+   const X=edge((x+A*u+B*v)/z-.5,0,w-1.0001),Y=edge((y+D*u+E*v)/z-.5,0,h-1.0001);
+   const xx=Math.floor(X),yy=Math.floor(Y),fx=X-xx,fy=Y-yy;
+   const off=4*(yy*w+xx),next=off+4*w;
+   for(let f=0;f<3;f++)
+    dst[q++]=(src[off+f]*(1-fx)+src[off+4+f]*fx)*(1-fy)+(src[next+f]*(1-fx)+src[next+4+f]*fx)*fy;
+   dst[q++]=255;
+  }
+ }
+ g.putImageData(out,0,0);return c;
+}
+function purpose(){
+ const p=$('purpose').value.trim();
+ return /^[\p{L}\p{N} .·（）()、，_-]{1,22}$/u.test(p)&&/[\p{L}\p{N}]/u.test(p)?p:'';
+}
+function stamp(s){
+ const c=canvas(cw,ch),g=flat(c);g.drawImage(s.crop,0,0);
+ const label=purpose()?'仅供'+purpose()+'使用 · 他用无效':'待填写用途';
+ g.save();g.translate(cw/2,ch*s.level/100);g.rotate(-.122);
+ g.font='bold 40px "Microsoft YaHei", sans-serif';
+ const w=Math.min(cw*.90,g.measureText(label).width);
+ g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;
+ g.globalAlpha=+$('alpha').value/100;g.strokeStyle='white';g.fillStyle='#143e98';
+ g.strokeText(label,0,0,w);g.fillText(label,0,0,w);
+ g.fillRect(-w/2,28,w,2);g.restore();return c;
+}
+function pageCanvas(){
+ const c=canvas(px(210),px(297)),g=flat(c);
+ sides.forEach((s,i)=>g.drawImage(stamp(s),Math.round((c.width-cw)/2),px(66+i*80)));
+ return c;
+}
+
+const work=$('work'), labels=['正面','背面'];
+const blank=()=>({img:null,data:null,p:[],level:50,crop:null,error:'',busy:false});
+let sides=[blank(),blank()], idx=0, selected=0, rev=0, drag=null, saving=false;
+const active=()=>sides[idx], has=s=>s.img&&valid(s.p,s.img.width,s.img.height);
+function fill(s,img,points){
+ s.img=img;s.busy=false;
+ s.data=img.getContext('2d',{willReadFrequently:true}).getImageData(0,0,img.width,img.height).data;
+ s.p=points||[[0,0],[img.width,0],[img.width,img.height],[0,img.height]];
+ s.crop=null;
+}
+function frame(s){
+ const w=s.img.width,h=s.img.height,f=Math.min(866/w,546/h);
+ return [(960-w*f)/2,(640-h*f)/2,f];
+}
+function draw(){
+ const s=active(),g=work.getContext('2d');
+ g.clearRect(0,0,960,640);
+ $('empty').hidden=!!s.img;
+ $('empty').textContent=s.img?'':s.busy?'正在读取…':s.error||'选择'+labels[idx]+'照片开始';
+ if(!s.img)return;
+ const [x,y,t]=frame(s),p=s.p.map(([a,b])=>[x+t*a,y+t*b]);
+ g.drawImage(s.img,x,y,t*s.img.width,t*s.img.height);
+ g.beginPath();g.rect(0,0,960,640);g.moveTo(...p[0]);for(let i=1;i<4;i++)g.lineTo(...p[i]);g.closePath();
+ g.fillStyle='rgba(5,22,23,.57)';g.fill('evenodd');
+ g.strokeStyle=has(s)?'#ffc595':'#ff3f30';g.lineWidth=4;g.stroke();
+ g.font='bold 23px Arial';g.textAlign='center';g.textBaseline='middle';
+ p.forEach(([u,v],i)=>{g.beginPath();g.arc(u,v,20,0,2*Math.PI);g.fillStyle=i===selected?'#ffb56d':'white';g.fill();g.strokeStyle='#113e39';g.lineWidth=3;g.stroke();g.fillStyle='#113e39';g.fillText(i+1,u,v+1)});
+}
+function issue(){
+ for(const [i,s] of sides.entries()){
+  if(s.busy)return labels[i]+'正在读取…';
+  if(s.error)return labels[i]+s.error;
+  if(!s.img)return '请选择'+labels[i]+'照片';
+  if(!has(s))return labels[i]+'四角无效，请按左上起顺时针选取，避免凹陷或过窄。';
+ }
+ if(sides[0].fingerprint&&sides[0].fingerprint===sides[1].fingerprint)return '两面选了相同文件，请更换其中一面。';
+ if(!purpose())return '请填写用途，可用中英文、数字和常见标点。';
+ return '';
+}
+function enable(){
+ const ready=!issue()&&!drag&&!saving;
+ if($('ack')){
+  $('ack').disabled=!ready;
+  $('save').disabled=!ready||!$('ack').checked;
+ }
+}
+function refresh(){
+ rev++;
+ if($('ack'))$('ack').checked=false;
+ $('full').width=1;
+ const s=active(),title=labels[idx], paper=$('paper'), pg=flat(paper), proof=$('proof'), cg=flat(proof);
+ $('proofTitle').textContent=title+'校正预览';$('which').textContent=title+'位置';
+ $('level').value=s.level;$('level').disabled=!s.img;
+ $('height').textContent=s.level+'%';$('opacity').textContent=$('alpha').value+'%';
+ $('reset').disabled=$('turn').disabled=!s.img;
+ if($('pick'))$('pick').textContent=(s.img?'更换':'选择')+title+'照片';
+ for(const [i,item] of sides.entries()){
+  const id=i?'b':'a';
+  $(id).setAttribute('aria-pressed',i===idx);
+  $('d'+id).textContent=has(item)?'✓':item.busy?'…':item.error||item.img?'!':'';
+  if(!has(item))continue;
+  if(!item.crop)item.crop=warp(item);
+  const view=stamp(item);
+  pg.drawImage(view,124.4,132+160*i,171.2,108);
+  if(i===idx)cg.drawImage(view,0,0,proof.width,proof.height);
+ }
+ if(!has(s)){cg.fillStyle='#e9eee9';cg.fillRect(0,0,proof.width,proof.height);cg.fillStyle='#536c65';cg.textAlign='center';cg.font='34px Microsoft YaHei';cg.fillText(s.img?'请调整四角':'等待'+title+'照片',proof.width/2,proof.height/2)}
+ const fail=issue();
+ $('bar').textContent=fail||($('ack')?'两面已排好，请放大核对内容与水印。':'拖动数字点，观察卡片边缘如何变化。');
+ $('bar').className='status'+(sides.some(o=>o.error||o.img&&!has(o))?' bad':'');
+ $('view').disabled=$('inspect').disabled=!!fail;
+ draw();enable();
+}
+function select(i){idx=i;selected=0;drag=null;refresh()}
+$('a').onclick=()=>select(0);$('b').onclick=()=>select(1);
+$('level').oninput=()=>{active().level=+$('level').value;refresh()};
+$('purpose').oninput=$('alpha').oninput=refresh;
+$('view').onclick=$('inspect').onclick=()=>{
+ if(issue()||drag)return;
+ const c=$('full'),page=pageCanvas();c.width=page.width;c.height=page.height;
+ c.getContext('2d').drawImage(page,0,0);$('dialog').showModal();
+};
+$('close').onclick=()=>$('dialog').close();
+$('dialog').onclose=()=>{$('full').width=1};
+$('reset').onclick=()=>{const s=active();if(!s.img)return;fill(s,s.img);select(idx)};
+$('turn').onclick=()=>{
+ const s=active();if(!s.img)return;
+ const img=canvas(s.img.height,s.img.width),g=flat(img);
+ g.translate(img.width,0);g.rotate(Math.PI/2);g.drawImage(s.img,0,0);g.resetTransform();
+ const p=s.p.map(([x,y])=>[img.width-y,x]);p.unshift(p.pop());
+ fill(s,img,p);select(idx);
+};
+function point(e){
+ const rect=work.getBoundingClientRect(),[x,y,t]=frame(active());
+ return [((e.clientX-rect.left)*960/rect.width-x)/t,((e.clientY-rect.top)*640/rect.height-y)/t];
+}
+function move([x,y]){
+ const s=active();
+ s.p[selected]=[edge(x,0,s.img.width),edge(y,0,s.img.height)];s.crop=null;
+}
+work.onpointerdown=e=>{
+ const s=active();if(!s.img||drag||e.button!==0)return;
+ const [x,y]=point(e),dist=s.p.map(([u,v])=>Math.hypot(u-x,v-y)),d=Math.min(...dist);
+ if(d*frame(s)[2]>Math.max(36,22*960/work.clientWidth))return;
+ selected=dist.indexOf(d);drag={id:e.pointerId,s};work.setPointerCapture(e.pointerId);
+ work.focus({preventScroll:true});refresh();
+};
+work.onpointermove=e=>{
+ if(drag?.id!==e.pointerId||drag.s!==active())return;
+ move(point(e));draw();$('bar').textContent='松开查看校正结果';
+};
+function endDrag(e){if(drag?.id===e.pointerId){drag=null;refresh()}}
+work.onpointerup=work.onlostpointercapture=work.onpointercancel=endDrag;
+work.onkeydown=e=>{
+ if(!active().img||drag)return;
+ if(/^[1-4]$/.test(e.key)){selected=+e.key-1;draw();return}
+ const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(!Object.hasOwn(arrows,e.key))return;
+ e.preventDefault();move(active().p[selected].map((n,i)=>n+arrows[e.key][i]*(e.shiftKey?10:1)));refresh();
+};
+
+function sample(i){
+ const c=canvas(1000,650),g=flat(c);
+ g.fillStyle=i?'#cec5ac':'#cdbb9f';g.fillRect(0,0,1000,650);
+ g.save();g.translate(500,325);g.rotate(i?.067:-.06);g.translate(-406,-256);
+ g.shadowColor='#16312b60';g.shadowBlur=25;g.shadowOffsetY=15;
+ g.fillStyle=i?'#194b42':'#f8f2df';g.beginPath();g.roundRect(0,0,812,512,32);g.fill();g.shadowColor='transparent';g.clip();
+ const color=i?'#fff6da':'#134a43';
+ g.fillStyle=color;g.font='bold 27px Microsoft YaHei';g.fillText('山谷美术馆    /    VALLEY',46,70);
+ g.fillStyle='#ff995d';g.beginPath();g.arc(651,165,105,0,Math.PI*2);g.fill();
+ g.fillStyle=color;g.font='bold 64px Microsoft YaHei';g.fillText(i?'参观须知':'四季通行卡',46,168);
+ g.font='25px Microsoft YaHei';g.fillText(i?'请于入场前出示本卡':'春 · 夏 · 秋 · 冬     /     2027',48,222);
+ for(let j=0;j<3;j++){
+  g.fillStyle=['#b1d1a2','#529482','#103e3b'][j];g.beginPath();g.moveTo(0,512);
+  for(let x=0;x<=820;x+=3)g.lineTo(x,303+j*67+Math.sin(x/130+j*2)*54+Math.cos(x/67+j)*14);
+  g.lineTo(820,512);g.fill();
+ }
+ g.font='bold 22px Microsoft YaHei';g.fillStyle='#fff6e3';g.fillText('虚构样卡     /     '+(i?'BACK':'FRONT'),46,474);g.fillText('SAMPLE   03',620,474);
+ const t=g.getTransform();g.restore();
+ const pts=[[0,0],[812,0],[812,512],[0,512]].map(([x,y])=>{const p=t.transformPoint({x,y});return [p.x,p.y]});
+ const s=blank();fill(s,c,pts);return s;
+}
+function start(){sides=[sample(0),sample(1)];$('purpose').value='山谷馆续卡登记';$('alpha').value=70;select(0)}
+$('again').onclick=start;start();
+
+</script></html>
