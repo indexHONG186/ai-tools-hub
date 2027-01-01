@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>图册 · 现场照片排版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183f39;background:#f5f5ef;font:15px/1.6 "Microsoft YaHei",sans-serif;--pine:#12493e;--mint:#dbf481;--rule:#d8ddd4}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:none;border-radius:7px;padding:7px 12px;background:transparent;text-decoration:none;display:inline-block;text-align:center;line-height:1.5;font-weight:600}button:hover:not(:disabled),a:hover{background:#e0e9df}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #cd7a39;outline-offset:1px}.primary,.primary:hover:not(:disabled){background:var(--pine);color:white}.primary:hover:not(:disabled){background:#296354}small,#status,.muted{color:#576d65;font-size:13px}h1,h2,p{margin:0}header,.bar,.nav,.line{display:flex;align-items:center;gap:10px}header,.bar{justify-content:space-between}header{padding:15px max(4vw,20px);border-bottom:1px solid var(--rule);background:#fcfcf9}header strong{font-size:23px;letter-spacing:2px}header span{padding-left:12px;border-left:1px solid #bbb}header .icon{display:grid;grid-template-columns:repeat(2,9px);gap:3px;transform:rotate(-9deg);background:var(--pine);border-radius:8px;padding:8px}i b{height:9px;background:var(--mint)}i b:last-child{border-radius:50%}main{max-width:1260px;margin:auto;padding:25px 34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,46%);gap:36px}h1{font-size:26px;line-height:1.45;letter-spacing:-.5px}h2{font-size:16px}.setup{display:grid;gap:18px;margin:20px 0;grid-template-columns:1fr auto}label{font-size:13px;font-weight:bold;display:block}input{width:100%;min-width:0;padding:9px 10px;border:1px solid #cdd6ce;border-radius:7px;background:#fff;font-weight:400;font-size:15px}label input,.switch{margin-top:6px}.switch{border:1px solid #cdd6ce;background:white;padding:3px;border-radius:9px;display:flex;gap:2px}.switch button{width:44px;padding:6px 8px}.switch [aria-pressed=true]{background:var(--pine)!important;color:white}.tools{border-top:1px solid var(--rule);padding-top:16px}.tools button,.tools a{font-size:13px}#status{margin:10px 0;overflow-wrap:anywhere}#status.bad,.bad{color:#9a3629!important}.entry{background:white;border-radius:10px;border:1px solid var(--rule);margin:7px 0;padding:9px;display:grid;grid-template-columns:24px 72px minmax(0,1fr) auto;gap:10px;align-items:center}.entry img{width:72px;height:63px;object-fit:contain;background:#f1f1eb;border-radius:4px}.entry .id{font:bold 14px monospace;color:#337766}.entry input{padding:5px 7px;font-size:14px}.entry small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px;font-size:12px}.entry .ops{display:flex;gap:2px}.ops button,.nav button{padding:4px;width:31px;border:1px solid #e2e7df;background:#fafbf8;font-size:16px}.ops button:last-child{color:#983b29}.nav{justify-content:center;gap:16px;padding:8px 0 0}.nav span{font-variant-numeric:tabular-nums;font-size:13px}.empty{padding:54px 10px;text-align:center;border:2px dashed #b5c9b9;border-radius:10px;margin-bottom:14px}.empty p{margin:8px 0}aside{background:#e0e7dc;border-radius:15px;padding:16px 20px;align-self:start;position:sticky;top:12px}.paper{background:white;aspect-ratio:210/297;max-width:460px;width:100%;margin:12px auto;box-shadow:0 4px 12px #223a2c14;padding:5.5% 6.8%;container-type:inline-size;display:flex;flex-direction:column;color:#163e39}.paper h2{font-size:4cqi;line-height:1.5;white-space:nowrap;overflow:hidden;letter-spacing:0}.paper p{font-size:2.3cqi;line-height:2.25;color:#53726b}#grid{display:grid;flex:1;min-height:0;border-top:1px solid #c4d2ce;border-left:1px solid #c4d2ce}figure{margin:0;min-width:0;min-height:0;border-bottom:1px solid #c4d2ce;border-right:1px solid #c4d2ce;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1cqi;padding:3cqi 2cqi}figure img{width:100%;min-height:0;max-height:calc(100% - 5cqi);object-fit:contain}figcaption{font-size:2cqi;line-height:1.4;text-align:center;overflow-wrap:anywhere}figcaption b{color:#267564;margin-right:1.4cqi}aside .primary{width:100%;font-size:16px;padding:11px}aside small{display:block;text-align:center;margin-top:8px;font-size:12px}footer{margin:0 auto;padding:16px 28px;text-align:center;font-size:13px;color:#576d65}#grid:empty{display:grid;border:1px dashed #cdd7cd;place-items:center}#grid:empty:after{content:"选择照片后预览";color:#7b8c83}#list{margin-bottom:12px}.entry>div{min-width:0}
+@media(max-width:1000px){main{padding:20px;gap:18px}.entry{grid-template-columns:19px 55px minmax(0,1fr);gap:7px}.entry img{width:55px;height:53px}.entry .ops{grid-column:3;justify-content:end}.setup{gap:8px}aside{padding:13px}.switch button{width:35px}}
+@media(max-width:800px){main{grid-template-columns:100%;padding:16px}header{padding:10px 14px}header .icon{padding:6px}header .line{gap:6px}header span{padding-left:7px;font-size:12px}header strong{font-size:20px}header button,header a{font-size:13px;padding:5px}h1{font-size:22px}aside{position:static}.tools{flex-wrap:wrap}.bar{gap:5px}.entry .ops{grid-column:2/4}.ops button{width:42px}input,.entry input{font-size:16px}.switch button{padding:7px 6px}.setup{grid-template-columns:minmax(0,1fr) auto}.setup label{min-width:0}footer{padding:10px 15px}}
+</style></head><body>
+<header><div class="line"><i class="icon"><b></b><b></b><b></b><b></b></i><strong>图册</strong><span>免费试玩</span></div><div><button id="again">重置示例</button></div></header>
+<main><section>
+<h1>现场照片，排成一份 Word</h1>
+<p class="muted">先用示意图试排。Pro 版支持本机选图、导出可编辑的 DOCX。</p>
+<div class="setup"><label>文档标题<input id="title" value="现场照片记录" maxlength="24" autocomplete="off" placeholder="现场照片记录"></label>
+<div><label>每页张数</label><div class="switch" role="group" aria-label="每页张数"><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button></div></div></div>
+<div class="bar tools"><h2 id="count">照片清单</h2><div><button id="sort">按原名排序</button></div></div>
+<p id="status" role="status"></p>
+<div id="list"></div>
+<p class="muted">题注最多 20 字符。用箭头跨页调序，编号随位置更新。请使用虚构内容。</p>
+<div class="nav"><button id="prev" aria-label="上一页">‹</button><span id="position"></span><button id="next" aria-label="下一页">›</button></div>
+</section>
+<aside><div class="bar"><h2>A4 排版预览</h2><small id="page"></small></div>
+<div class="paper"><h2 id="heading"></h2><p id="meta"></p><div id="grid"></div></div>
+<a class="primary" href="https://ifdian.net/a/indexHONG" target="_blank" rel="noreferrer">完整版待上架 · 作者主页 ↗</a><small>Pro 版 ¥8.8 · 单份最多 40 张 · 电脑离线使用</small></aside>
+</main><footer>示例仅用于体验排版 · 本页不接收文件，不提供文档导出</footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), num=n=>String(n).padStart(2,'0');
+let items=[],per=4,page=0,busy=false;
+const clean=s=>s.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ufffe\uffff\ud800-\udfff]/gu,'').normalize('NFC');
+const titleText=()=>clean(el('title').value).trim()||'现场照片记录', pageCount=()=>Math.ceil(items.length/per);
+const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+const byName=(a,b)=>collator.compare(a.name,b.name);
+function say(text,error=false){el('status').textContent=text;el('status').className=error?'bad':''}
+function add(parent,tag,text,cls){
+  const d=document.createElement(tag);if(text!==undefined)d.textContent=text;
+  if(cls)d.className=cls;parent.append(d);return d;
+}
+function image(parent,it){
+  const img=add(parent,'img');img.src=it.src;img.alt=it.caption;return img;
+}
+function preview(){
+  const start=page*per;
+  el('heading').textContent=titleText();
+  el('meta').textContent=items.length?'现场记录　 /　 '+num(page+1)+'  ·  '+num(pageCount())+'　 /　 共 '+items.length+' 张':'现场记录';
+  const grid=el('grid');grid.replaceChildren();
+  const cols=per===2?1:2;
+  grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+  grid.style.gridTemplateRows='repeat('+(per/cols)+',minmax(0,1fr))';
+  for(const [offset,it] of items.slice(start,start+per).entries()){
+    const f=add(grid,'figure');image(f,it);
+    const cap=add(f,'figcaption');add(cap,'b',num(start+offset+1));add(cap,'span',it.caption.trim());
+  }
+  if(items.length && cols===2 && (items.length-start)%2===1 && items.length-start<per)add(grid,'figure');
+}
+function dispose(it){if(it.src.startsWith('blob:'))URL.revokeObjectURL(it.src)}
+function move(i,step){
+  if(busy)return;
+  if(!step)dispose(items.splice(i,1)[0]);
+  else {const it=items.splice(i,1)[0];items.splice(i+step,0,it)}
+  page=Math.min(Math.floor((i+step)/per),Math.max(0,pageCount()-1));
+  render();say(step?'已移动至第 '+(i+step+1)+' 位。':'已移除，原文件未改动。');
+}
+function render(){
+  const start=page*per, n=items.length;
+  for(const b of document.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===per);
+  el('count').textContent='照片清单 · '+n+' 张';
+  el('prev').disabled=!page;el('next').disabled=page+1>=pageCount();el('sort').disabled=n<2;
+  el('position').textContent=el('page').textContent=n?'第 '+(page+1)+' / '+pageCount()+' 页':'尚无照片';
+  if(el('save'))el('save').disabled=!n;
+  const list=el('list');list.replaceChildren();
+  if(!n)add(list,'div',el('pick')?'添加一批照片开始排版':'点击右上角重置示例','empty');
+  for(let i=start;i<Math.min(n,start+per);i++){
+    const it=items[i],entry=add(list,'div',undefined,'entry');
+    add(entry,'div',num(i+1),'id');image(entry,it);
+    const desc=add(entry,'div');add(desc,'small',it.name).title=it.name;
+    const input=add(desc,'input');input.value=it.caption;input.maxLength=20;input.autocomplete='off';
+    input.setAttribute('aria-label','第'+(i+1)+'张题注');input.placeholder='只保留编号';
+    input.oninput=()=>{it.caption=clean(input.value);preview()};
+    input.onchange=()=>{input.value=it.caption};
+    const ops=add(entry,'div',undefined,'ops');
+    for(const [step,icon,txt] of [[-1,'↑','上移'],[1,'↓','下移'],[0,'×','移除']]){
+      const b=add(ops,'button',icon);b.title=txt;b.setAttribute('aria-label',txt+'第'+(i+1)+'张');
+      b.disabled=i+step<0||i+step>=n;b.onclick=()=>move(i,step);
+    }
+  }
+  preview();
+}
+el('prev').onclick=()=>{page--;render()};
+el('next').onclick=()=>{page++;render()};
+el('title').oninput=preview;
+el('sort').onclick=()=>{items.sort(byName);page=0;render();say('按原文件名的数字顺序排列，保留已改题注。')};
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>{page=Math.floor(page*per/+b.dataset.n);per=+b.dataset.n;render()};
+
+// Original, illustrative site vignettes. No external assets.
+function sketch(n){
+  const sky=['#afd6e3','#f5d69f','#c8ddcf','#c2ccdc','#b3d9d5','#f6ceae','#ccddec'][n],wall=['#f4e6c9','#cc7859','#fbf9eb','#ecc990','#c2c5b2','#d58457','#eff0ea'][n];
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 432"><rect width="660" height="432" fill="'+sky+'"/>';
+  function rect(x,y,w,h,c){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
+  function circ(x,y,r,c){s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+  function poly(points,c){s+='<polygon points="'+points+'" fill="'+c+'"/>'}
+  circ(n%2?495:170,104,62,'#fff3c5');
+  for(let x=-30;x<720;x+=30)circ(x,280-35*Math.sin(x+n),40,x%60?'#788c72':'#8d9f75');
+  rect(0,310,660,130,'#c2bfad');poly('0,410 207,310 330,310 200,432 0,432','#e8dec7');
+  const y=[120,50,165,26,100,42,131][n],x=[112,40,226,144,52,245,90][n];
+  rect(x,y,320,330-y,wall);poly((x+320)+','+y+' '+(x+440)+','+(y+56)+' '+(x+440)+',315 '+(x+320)+',330','#956651');
+  for(let j=y+24;j<264;j+=83){
+    for(let i=x+23;i<x+298;i+=56){
+      rect(i,j,43,57,'#365859');rect(i+4,j+5,35,36,'#679394');
+      poly(i+','+j+' '+(i+43)+','+j+' '+i+','+(j+37),'#264947');
+    }
+    rect(x,j+61,320,5,'#f7efd6');
+  }
+  rect(x-53,232,324,98,wall);rect(x-39,248,285,82,'#264445');
+  for(let i=0;i<5;i++)rect(x-25+i*55,248,5,82,'#90abab');
+  rect(x-84,224,365,17,'#fcf1d1');rect(x-60,240,12,90,'#fffcf1');
+  for(let i=0;i<3;i++)rect(x-65-8*i,330+i*7,325+i*16,6,'#f5efda');
+  for(const tx of [30+n*12,565+n*8,645-n*25]){
+    const ty=190+(tx%53);
+    poly(tx+',349 '+(tx+129)+',371 '+(tx+134)+',380 '+(tx-8)+',358','#9d9f85');
+    rect(tx-5,ty,10,356-ty,'#714f3d');circ(tx,ty,66,'#285b4a');
+    circ(tx-20,ty-34,51,'#548563');circ(tx-40,ty-55,30,'#8aa748');
+  }
+  const bx=205+n*31;rect(bx,347,90,12,'#c87444');rect(bx+4,359,6,23,'#3d514a');rect(bx+79,359,6,23,'#3d514a');
+  circ(425,277,10,'#39373a');rect(415,288,19,38,'#ed6434');rect(416,326,6,32,'#354449');rect(427,326,6,32,'#354449');
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s+'</svg>');
+}
+function reset(){
+  items=['南门入口','连廊窗框','庭院铺装','东区外墙','花池收边','北门踏步','西侧绿化'].map((caption,i)=>({caption,name:num(i+1)+'_'+caption+'.jpg',src:sketch(i)}));
+  page=0;per=4;el('title').value='南园 · 现场巡查记录';render();say('7 张虚构示意图。试着改题注、跨页移动，再切换每页张数。');
+}
+el('again').onclick=reset;reset();
+
+</script></body></html>
